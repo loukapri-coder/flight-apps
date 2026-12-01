@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LongHaul">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<title>LongHaul</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root {
+  --display: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --body: 'Barlow', 'Segoe UI', system-ui, sans-serif;
+  --bg: #eef0f7; --surface: #ffffff; --soft: #f3f4fa; --ink: #141a2e; --muted: #58607a; --line: #d9dce9;
+  --brand: #1b2253; --brand-ink: #ffffff; --accent: #3b4cca; --accent-soft: #e6e9fb; --moon: #9a5f08; --moon-soft: #fbefd6;
+  --ok: #157347; --ok-soft: #e0f2e7; --bad: #b3261e; --bad-soft: #fbe3e1; --warn: #8a5300; --warn-soft: #fcefd3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #090d1c; --surface: #131a32; --soft: #0e1428; --ink: #e9ecf8; --muted: #9aa2c0; --line: #262e4c;
+    --brand: #0f1535; --accent: #98a6ff; --accent-soft: #1b2250; --moon: #f0b45a; --moon-soft: #33260b;
+    --ok: #62d394; --ok-soft: #0f2f1e; --bad: #ff8a80; --bad-soft: #3a1416; --warn: #f3b55c; --warn-soft: #33260b; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #090d1c; --surface: #131a32; --soft: #0e1428; --ink: #e9ecf8; --muted: #9aa2c0; --line: #262e4c;
+  --brand: #0f1535; --accent: #98a6ff; --accent-soft: #1b2250; --moon: #f0b45a; --moon-soft: #33260b;
+  --ok: #62d394; --ok-soft: #0f2f1e; --bad: #ff8a80; --bad-soft: #3a1416; --warn: #f3b55c; --warn-soft: #33260b; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.4; -webkit-text-size-adjust: 100%; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.top { background: var(--brand); color: var(--brand-ink); padding-block: 14px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 32px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.brand svg { width: 28px; height: 28px; fill: #f0b45a; flex: none; }
+.btn { min-height: 44px; padding: 8px 16px; border-radius: 12px; border: 1.5px solid var(--accent); background: var(--accent); color: #fff; font-weight: 600; }
+:root[data-theme="dark"] .btn:not(.ghost):not(.danger), .btn.dk { color: #0b1030; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn:not(.ghost):not(.danger) { color: #0b1030; } }
+.btn.ghost { background: transparent; color: var(--accent); }
+.top .btn.ghost { color: #fff; border-color: rgba(255,255,255,.5); }
+.btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+.btn.small { min-height: 44px; padding: 6px 12px; font-size: 15px; }
+.btn.big { width: 100%; min-height: 52px; font-size: 17px; }
+.btn[disabled] { opacity: .45; cursor: default; }
+main { padding-block: 16px 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 14px; max-width: 640px; margin: 0 auto; }
+.tabs { display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.tab { flex: 1; border: 0; background: transparent; border-radius: 9px; min-height: 48px; font-weight: 600; font-size: 16px; color: var(--muted); }
+.tab[aria-selected="true"] { background: var(--accent); color: #fff; }
+:root[data-theme="dark"] .tab[aria-selected="true"] { color: #0b1030; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tab[aria-selected="true"] { color: #0b1030; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card h2 { margin: 0; font-family: var(--display); font-size: 26px; font-weight: 600; letter-spacing: .02em; }
+.card h3 { margin: 0; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.sh { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.hint, .note { font-size: 14px; color: var(--muted); margin: 0; }
+.f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.f label { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.f input, .f select { min-height: 48px; padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); width: 100%; min-width: 0; font-size: 18px; }
+.f input:focus, .f select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.row2 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 10px; }
+.tin { text-align: center; font-variant-numeric: tabular-nums; }
+.err { color: var(--bad); margin: 0; min-height: 1.2em; font-weight: 600; }
+.kv { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kv > div { background: var(--soft); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.kv small { display: block; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.kv b { font-family: var(--display); font-size: 28px; font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
+.big-off { font-family: var(--display); font-size: 40px; font-weight: 700; color: var(--accent); line-height: 1; }
+.fl-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.fl-h b { font-family: var(--display); font-size: 28px; font-weight: 600; letter-spacing: .02em; overflow-wrap: anywhere; }
+.pill { display: inline-block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); } .pill.bad { background: var(--bad-soft); color: var(--bad); } .pill.warn { background: var(--warn-soft); color: var(--warn); }
+.sleep { background: var(--moon-soft); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.sleep .ln { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.sleep .ln span { color: var(--muted); font-size: 14px; }
+.sleep .ln b { font-family: var(--display); font-size: 26px; font-weight: 600; text-align: right; }
+.sleep .ln b small { display: block; font-family: var(--body); font-size: 13px; color: var(--muted); font-weight: 500; }
+.sleep .moon { color: var(--moon); font-weight: 600; font-size: 15px; }
+.tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.tl li { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.tl li:first-child { border-top: 0; }
+.tl .t { font-family: var(--display); font-size: 24px; font-weight: 600; }
+.tl small { color: var(--muted); display: block; font-size: 13px; }
+.gap { border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; border: 1.5px solid var(--line); }
+.gap.ok { background: var(--ok-soft); border-color: var(--ok); } .gap.bad { background: var(--bad-soft); border-color: var(--bad); }
+.gap b { font-size: 17px; }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.empty { text-align: center; align-items: center; padding: 28px 16px; }
+.empty p { margin: 0; color: var(--muted); }
+
+:root { --irl: #a85f00; --irl-soft: #fbefd6; --sim: #0b7a75; --sim-soft: #dff3f1; --utc: #6a3fc4; --utc-soft: #ece6fa; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --irl: #f0b45a; --irl-soft: #33260b; --sim: #5ed3c8; --sim-soft: #0e2e2c; --utc: #b79cff; --utc-soft: #261b47; } }
+:root[data-theme="dark"] { --irl: #f0b45a; --irl-soft: #33260b; --sim: #5ed3c8; --sim-soft: #0e2e2c; --utc: #b79cff; --utc-soft: #261b47; }
+.ck { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .1em; padding: 2px 8px; border-radius: 6px; vertical-align: 2px; }
+.ck.irl { background: var(--irl-soft); color: var(--irl); } .ck.sim { background: var(--sim-soft); color: var(--sim); } .ck.utc { background: var(--utc-soft); color: var(--utc); }
+.clk { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr); gap: 4px 10px; align-items: baseline; padding: 8px 12px; border-radius: 12px; border-left: 5px solid var(--c); background: var(--cs); }
+.clk.irl { --c: var(--irl); --cs: var(--irl-soft); } .clk.sim { --c: var(--sim); --cs: var(--sim-soft); } .clk.utc { --c: var(--utc); --cs: var(--utc-soft); }
+.clk .ck { background: transparent; padding: 0; color: var(--c); }
+.clk b { font-family: var(--display); font-size: 26px; font-weight: 600; line-height: 1.1; color: var(--ink); }
+.clk small { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
+.sleep .ln > span { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.sleep .ln > span .ck { flex: none; }
+.clks { display: flex; flex-direction: column; gap: 6px; }
+.sleep { border-left: 5px solid var(--moon); }
+.sleep .ln b.bed { color: var(--accent); }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); display: inline-block; margin-right: 8px; }
+.tl li { grid-template-columns: 96px minmax(0, 1fr); }
+.tl .k-bed { --c: var(--accent); } .tl .k-alarm { --c: var(--moon); } .tl .k-dep { --c: var(--ok); } .tl .k-pt { --c: var(--sim); } .tl .k-land { --c: var(--muted); }
+.tl li .t { color: var(--c); }
+details { border: 1.5px dashed var(--line); border-radius: 12px; padding: 10px 12px; }
+details summary { font-weight: 600; cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+details[open] summary { margin-bottom: 10px; }
+.mini { background: var(--utc-soft); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.badge-est { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); }
+.badge-ok { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); }
+
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--accent); background: transparent; color: var(--accent); font-weight: 600; }
+.chip[aria-pressed="true"] { background: var(--accent); color: #fff; }
+:root[data-theme="dark"] .chip[aria-pressed="true"] { color: #0b1030; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chip[aria-pressed="true"] { color: #0b1030; } }
+
+.sleep.good { background: var(--ok-soft); border-left-color: var(--ok); }
+.sleep.good .moon { color: var(--ok); }
+
+.fr { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.dr { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--line); min-height: 54px; }
+.dr:first-child { border-top: 0; }
+.dr.un { background: repeating-linear-gradient(135deg, var(--soft), var(--soft) 6px, transparent 6px, transparent 12px); }
+.dr .dl b { display: block; font-family: var(--display); font-size: 18px; text-transform: capitalize; }
+.dr .dl small { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.dr.today .dl b { color: var(--accent); }
+.nt { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); text-align: center; }
+.nt.fl { background: var(--accent-soft); color: var(--accent); } .nt.rec { background: var(--ok-soft); color: var(--ok); } .nt.bad { background: var(--bad-soft); color: var(--bad); } .nt.un { background: var(--warn-soft); color: var(--warn); }
+.pv { display: flex; align-items: center; gap: 4px; background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 8px; padding: 2px; margin: 2px 0; }
+.pv.d { background: var(--warn-soft); border-left-color: var(--warn); }
+.pv.prop { border: 1.5px dashed var(--accent); border-left-width: 4px; }
+.pv.bad { outline: 2px solid var(--bad); }
+.pv .pn { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; overflow-wrap: anywhere; padding-left: 4px; }
+.pv .pn small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
+.mvb { min-width: 40px; min-height: 44px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-size: 22px; line-height: 1; }
+.gap.warn { background: var(--warn-soft); border-color: var(--warn); }
+.pile { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.2fr); gap: 8px; align-items: center; }
+.pile input { border: 1.5px solid var(--line); background: var(--surface); border-radius: 8px; padding: 9px 10px; width: 100%; min-width: 0; }
+</style>
+</head><body>
+
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.5A9 9 0 0 1 9.5 3a9 9 0 1 0 11.5 11.5z"/></svg><span>LongHaul</span></div>
+  <button class="btn ghost small" type="button" data-a="settings">Réglages</button>
+</header>
+<main>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" type="button" data-a="tab" data-k="flights">Vols</button>
+    <button class="tab" role="tab" type="button" data-a="tab" data-k="plan">Planning</button>
+  </nav>
+  <section id="settingsBox" class="card" hidden></section>
+  <section id="formBox" class="card" hidden></section>
+  <section id="flights"></section>
+  <section id="plan" hidden></section>
+</main>
+
+<script>
+const LS = 'longhaul-v3', DEF = { sleepH: 7, prepMin: 60, unavDow: [], unavDates: [] };
+const $ = id => document.getElementById(id), pad = n => String(n).padStart(2, '0');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let S = { settings: { ...DEF }, flights: [], tab: 'flights', prop: {}, propFail: 0, off: 0, edit: null, confirmDel: null, setOpen: null, err: '' };
+function load() { try { const v = JSON.parse(localStorage.getItem(LS)); if (v) { S.settings = { ...DEF, ...(v.settings || {}) }; S.flights = v.flights || []; } } catch (e) {} }
+function save() { try { localStorage.setItem(LS, JSON.stringify({ settings: S.settings, flights: S.flights })); } catch (e) {} }
+
+/* three clocks: IRL = real wall clock; SIM = local time at the departure airport in the sim; UTC = time given by the aircraft */
+function parseHM(v) {
+  const t = String(v || '').trim(); if (!t) return null; let h, m;
+  if (t.includes(':')) { const p = t.split(':'); h = p[0]; m = p[1] || '0'; if (!/^\d{1,2}$/.test(h) || !/^\d{1,2}$/.test(m)) return null; }
+  else { if (!/^\d{1,4}$/.test(t)) return null; if (t.length <= 2) { h = t; m = '0'; } else if (t.length === 3) { h = t[0]; m = t.slice(1); } else { h = t.slice(0, 2); m = t.slice(2); } }
+  h = +h; m = +m; if (h > 23 || m > 59) return null; return pad(h) + ':' + pad(m);
+}
+const toMin = hm => { const [h, m] = hm.split(':').map(Number); return h * 60 + m; };
+const fromMin = x => { const v = ((Math.round(x) % 1440) + 1440) % 1440; return pad(Math.floor(v / 60)) + ':' + pad(v % 60); };
+const localMs = iso => { const [d, t] = iso.split('T'), [y, mo, da] = d.split('-').map(Number), [h, mi] = t.split(':').map(Number); return new Date(y, mo - 1, da, h, mi).getTime(); };
+const dayMs = d => { const [y, m, da] = d.split('-').map(Number); return new Date(y, m - 1, da).getTime(); };
+const hmm = min => { const a = Math.abs(Math.round(min)), h = Math.floor(a / 60), m = a % 60; return h + ' h ' + pad(m); };
+const dayFmt = ms => new Date(ms).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+const timeFmt = ms => new Date(ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const nowDT = () => { const d = new Date(); d.setSeconds(0, 0); return d; };
+const isoL = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+const offStr = o => o == null ? '' : 'UTC' + (o === 0 ? '±0' : (o > 0 ? '+' : '−') + Math.floor(Math.abs(o) / 60) + (Math.abs(o) % 60 ? ':' + pad(Math.abs(o) % 60) : ''));
+const norm12 = x => { x = ((x % 1440) + 1440) % 1440; return x > 840 ? x - 1440 : x; };
+
+function calc(f) {
+  const st = S.settings, o = { f, has: !!(f.irlD && f.irlT && f.utc) };
+  const pd = S.prop[f.id]; o.date = f.irlD && f.irlT ? f.irlD : (pd || f.date || ''); o.dayMs = o.date ? dayMs(o.date) : null; o.prop = !!pd && !o.has; o.night = f.night !== 'day';
+  o.depLoc = f.depLoc ? toMin(f.depLoc) : null;
+  if (o.has) {
+    o.anchor = localMs(f.irlD + 'T' + f.irlT);
+    const ahead = u => o.anchor + (((toMin(u) - toMin(f.utc)) % 1440 + 1440) % 1440) * 60000;   /* IRL instant of a UTC time reached after the entry */
+    if (f.wakeUtc) { o.wake = ahead(f.wakeUtc); o.prep = f.prep !== '' && f.prep != null ? Number(f.prep) : st.prepMin; o.alarm = o.wake - o.prep * 60000; o.idealBed = o.alarm - st.sleepH * 3600000;
+      if (f.bedT) { o.bed = o.anchor + (((toMin(f.bedT) - toMin(f.irlT)) % 1440 + 1440) % 1440) * 60000; o.chosen = true; } else o.bed = o.idealBed;
+      o.bedBad = o.bed >= o.alarm; o.rest = (o.alarm - Math.max(o.bed, o.anchor)) / 60000; }
+    if (f.etaUtc) o.land = ahead(f.etaUtc);
+  }
+  return o;
+}
+const sorted = () => S.flights.map(calc).sort((a, b) => (a.dayMs == null ? 8.64e15 : a.dayMs) - (b.dayMs == null ? 8.64e15 : b.dayMs) || (a.anchor || 0) - (b.anchor || 0) || (a.depLoc || 0) - (b.depLoc || 0));
+
+/* views */
+const ck = (k, t) => `<span class="ck ${k}">${t}</span>`;
+const clkRow = (k, label, a, b, sa, sb) => `<div class="clk ${k}">${ck(k, label)}<span><b>${a}</b><small>${sa || ''}</small></span><span><b>${b}</b><small>${sb || ''}</small></span></div>`;
+function flightCard(p, i, n) {
+  const f = p.f, conf = S.confirmDel === f.id, st = S.settings, d0 = p.dayMs;
+  const rows = [`<div class="clk irl">${ck('irl', 'IRL')}<span><b style="font-size:22px">${d0 == null ? 'À placer' : dayFmt(d0)}</b><small>${p.has ? 'date réelle du vol' : p.prop ? 'date proposée' : d0 == null ? 'pas de date' : 'date prévue'}</small></span><span><b style="font-size:22px">${hmm(f.dur)}</b><small>durée du vol</small></span></div>`];
+  if (p.depLoc != null) rows.push(clkRow('sim', 'SIM', fromMin(p.depLoc), fromMin(p.depLoc + f.dur), 'départ (heure locale)', 'arrivée' + (p.depLoc + f.dur >= 1440 ? ' · +1 j' : '')));
+  let mid = '';
+  if (!p.has) mid = `<p class="note">Une fois le vol lancé, relève dans le sim l'UTC et le point de réveil, et saisis l'heure réelle au même moment (bouton « Saisir les infos du vol »).</p>`;
+  else if (p.wake == null) mid = `<div class="mini"><b>Point de réveil</b><span class="note">Renseigne le point du plan de vol où tu veux te réveiller et l'heure UTC que l'avion annonce.</span></div>`;
+  else {
+    const good = !p.bedBad && p.rest >= 360;
+    const msg = p.bedBad ? `<div class="moon">Le coucher choisi tombe après le réveil. Choisis une heure plus tôt.</div>`
+      : p.chosen ? `<div class="moon">Avec ce coucher, tu dors ${hmm(p.rest)}${p.rest >= 360 ? '' : ' : moins de 6 h'}. Coucher idéal pour ${hmm(st.sleepH * 60)} : ${timeFmt(p.idealBed)}.</div>`
+      : p.bed >= p.anchor ? `<div class="moon">Tu dors ${hmm(p.rest)}. Tu as ${hmm((p.bed - p.anchor) / 60000)} de marge avant le coucher idéal.</div>`
+      : `<div class="moon">Depuis l'heure saisie, il ne te reste que ${hmm(Math.max(0, p.rest))} de sommeil possible sur ${hmm(st.sleepH * 60)} visées.</div>`;
+    mid = `<div class="sleep${good ? ' good' : ''}"><div class="fl-h"><b style="font-size:22px">Sommeil en vol</b>${p.bedBad ? '' : `<span class="${good ? 'badge-ok' : 'badge-est'}">${hmm(p.rest)} de repos</span>`}</div>
+      <div class="ln"><span>${ck('irl', 'IRL')} Coucher${p.chosen ? ' choisi' : ''}</span><b class="bed">${timeFmt(p.bed)}<small>${dayFmt(p.bed)}${p.bedBad ? '' : ' · ' + hmm(p.rest) + ' de sommeil'}</small></b></div>
+      <div class="ln"><span>${ck('irl', 'IRL')} Réveil</span><b>${timeFmt(p.alarm)}<small>${dayFmt(p.alarm)} · ${p.prep} min avant le point</small></b></div>
+      <div class="ln"><span>${esc(f.wakeName || 'Point')}</span><b>${timeFmt(p.wake)}<small>${dayFmt(p.wake)} · <span style="color:var(--utc);font-weight:700">UTC ${esc(f.wakeUtc)}</span></small></b></div>
+      ${p.land ? `<div class="ln"><span>${ck('irl', 'IRL')} Atterrissage</span><b>${timeFmt(p.land)}<small>${dayFmt(p.land)} · <span style="color:var(--utc);font-weight:700">UTC ${esc(f.etaUtc)}</span></small></b></div>` : ''}${msg}</div>`;
+  }
+  const setf = S.setOpen === f.id ? `<div class="mini"><b>Infos du vol et du sommeil</b><span class="note">Saisis l'heure réelle et l'UTC du sim <b>au même instant</b>. L'app ne lit pas l'horloge du téléphone. Sans heure de coucher, l'app propose le coucher idéal.</span>
+      <div class="f"><label>${ck('irl', 'IRL')} Heure réelle à cet instant</label><div class="row2"><input id="sIrlD" type="date" value="${esc(f.irlD || isoL(nowDT()).slice(0, 10))}" aria-label="Date réelle"><input id="sIrlT" class="tin" type="text" inputmode="numeric" placeholder="hh:mm" maxlength="5" autocomplete="off" value="${esc(f.irlT || '')}" aria-label="Heure réelle"></div></div>
+      ${tin('sUtc', ck('utc', 'UTC') + ' UTC du sim à cet instant', f.utc || '')}
+      <div class="f"><label for="sName">Point de réveil (point du plan de vol)</label><input id="sName" maxlength="12" placeholder="ex. MORAG" autocomplete="characters" autocapitalize="characters" value="${esc(f.wakeName || '')}"></div>
+      ${tin('sWu', ck('utc', 'UTC') + ' UTC au point (donnée par l’avion)', f.wakeUtc || '')}
+      <div class="f"><label for="sPrepF">Temps souhaité éveillé avant le point (min)</label><div class="chips">${[20, 40, 60, 90].map(n => `<button class="chip" type="button" data-a="prepchip" data-n="${n}">${n} min</button>`).join('')}</div><input id="sPrepF" type="number" inputmode="numeric" min="0" max="240" step="5" value="${f.prep !== '' && f.prep != null ? f.prep : st.prepMin}"></div>
+      ${tin('sBed', ck('irl', 'IRL') + ' Heure de coucher souhaitée (facultatif)', f.bedT || '')}
+      ${tin('sEta', ck('utc', 'UTC') + ' UTC à l’arrivée (facultatif)', f.etaUtc || '')}
+      <p class="err" id="sErr" role="alert">${esc(S.err)}</p><div class="acts"><button class="btn small" type="button" data-a="setok" data-id="${esc(f.id)}">Calculer</button><button class="btn ghost small" type="button" data-a="setx">Annuler</button></div></div>` : '';
+  const pill = p.has ? '<span class="pill ok">Calculé</span>' : `<span class="pill">${i + 1} / ${n}</span>`;
+  return `<article class="card"><div class="fl-h"><b>${esc(f.name)}<small style="font-weight:500;color:var(--muted);font-size:14px"> · ${p.night ? 'nuit' : 'jour'}</small></b>${pill}</div>
+    <div class="clks">${rows.join('')}</div>${mid}${setf}
+    <div class="acts"><button class="btn small" type="button" data-a="set" data-id="${esc(f.id)}">${p.has ? 'Modifier les infos du vol' : 'Saisir les infos du vol'}</button></div>
+    <div class="acts"><button class="btn ghost small" type="button" data-a="edit" data-id="${esc(f.id)}">Modifier</button>${conf ? `<button class="btn danger small" type="button" data-a="delc" data-id="${esc(f.id)}">Confirmer</button>` : `<button class="btn ghost small" type="button" data-a="del" data-id="${esc(f.id)}">Supprimer</button>`}</div></article>`;
+}
+function flightsHTML() {
+  const l = sorted();
+  const head = `<div class="sh"><h2 style="font-family:var(--display);font-size:26px;margin:0;font-weight:600">Mes vols</h2><button class="btn small" type="button" data-a="add">+ Ajouter</button></div>`;
+  if (!l.length) return head + `<div class="card empty" style="margin-top:12px"><h2>Aucun long-courrier</h2><p>Ajoute un vol avec l'heure de départ et d'arrivée de SimBrief et la date à laquelle tu comptes le voler. Le reste se calcule une fois le vol lancé.</p></div>`;
+  return head + `<div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">${l.map((p, i) => flightCard(p, i, l.length)).join('')}</div>`;
+}
+/* ---- planning : frise des nuits, alertes, proposition automatique ---- */
+const DAY = 86400000;
+const addDays = (ms, n) => { const d = new Date(ms); d.setDate(d.getDate() + n); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const isoD = ms => { const d = new Date(ms); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const todayMs = () => dayMs(isoD(Date.now()));
+const DOW = [[1, 'Lun'], [2, 'Mar'], [3, 'Mer'], [4, 'Jeu'], [5, 'Ven'], [6, 'Sam'], [0, 'Dim']];
+const isUnav = ms => { const st = S.settings; return (st.unavDow || []).includes(new Date(ms).getDay()) || (st.unavDates || []).includes(isoD(ms)); };
+const toItem = p => ({ id: p.f.id, name: p.f.name, d: p.dayMs, night: p.night });
+function issuesOf(items) {
+  const out = [];
+  items.forEach(a => { if (isUnav(a.d)) out.push({ lvl: 'bad', ids: [a.id], txt: `${a.name} tombe un jour indisponible (${dayFmt(a.d)}).` }); });
+  for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+    let a = items[i], b = items[j]; if (a.d > b.d) [a, b] = [b, a];
+    const gap = Math.round((b.d - a.d) / DAY); if (gap > 1) continue; const ids = [a.id, b.id];
+    if (gap === 0) { const bad = a.night && b.night; out.push({ lvl: bad ? 'bad' : 'warn', ids, txt: bad ? `${a.name} et ${b.name} : deux vols de nuit le même jour (${dayFmt(a.d)}).` : `${a.name} et ${b.name} sont le même jour (${dayFmt(a.d)}).` }); }
+    else if (a.night && b.night) out.push({ lvl: 'bad', ids, txt: `${a.name} (nuit du ${dayFmt(a.d)}) puis ${b.name} (nuit du ${dayFmt(b.d)}) : pas de nuit de récupération entre les deux. Décale le second d'au moins un jour.` });
+    else if (a.night && !b.night) out.push({ lvl: 'warn', ids, txt: `${a.name} est un vol de nuit (${dayFmt(a.d)}) et ${b.name} un vol de jour le lendemain : tu arrives fatigué.` });
+  }
+  return out;
+}
+function propose() {
+  S.prop = {}; S.propFail = 0; const all = sorted(), items = all.filter(p => p.dayMs != null).map(toItem), t0 = todayMs();
+  all.filter(p => p.dayMs == null).forEach(p => {
+    let ok = false;
+    for (let k = 0; k < 400 && !ok; k++) {
+      const d = addDays(t0, k), it = { id: p.f.id, name: p.f.name, d, night: p.night };
+      if (isUnav(d) || issuesOf(items.concat(it)).some(x => x.ids.includes(it.id))) continue;
+      items.push(it); S.prop[p.f.id] = isoD(d); ok = true;
+    }
+    if (!ok) S.propFail++;
+  });
+}
+function planHTML() {
+  const l = sorted();
+  if (!l.length) return `<div class="card empty"><h2>Rien à planifier</h2><p>Ajoute des vols dans l'onglet Vols, avec ou sans date, puis reviens ici pour les placer sur tes nuits.</p></div>`;
+  const dated = l.filter(p => p.dayMs != null), pile = l.filter(p => p.dayMs == null), items = dated.map(toItem), iss = issuesOf(items);
+  const bad = new Set(iss.filter(x => x.lvl === 'bad').flatMap(x => x.ids)), hasProp = Object.keys(S.prop).length > 0, st = S.settings;
+  const t0 = todayMs(), fut = dated.filter(p => p.dayMs >= t0 - DAY), base = fut.length ? addDays(Math.min(...fut.map(p => p.dayMs)), -1) : t0, start = addDays(base, S.off * 7);
+  const rows = [];
+  for (let k = 0; k < 14; k++) {
+    const d = addDays(start, k), fl = dated.filter(p => p.dayMs === d), un = isUnav(d);
+    const prevN = dated.some(p => p.night && p.dayMs === addDays(d, -1)), thisN = fl.some(p => p.night);
+    const nt = thisN && prevN ? ['bad', 'Sans récupération'] : thisN ? ['fl', 'Nuit de vol'] : prevN ? ['rec', 'Récupération'] : un ? ['un', 'Indisponible'] : ['', 'Nuit libre'];
+    const dt = new Date(d), cells = fl.map(p => `<div class="pv ${p.night ? 'n' : 'd'}${p.prop ? ' prop' : ''}${bad.has(p.f.id) ? ' bad' : ''}">
+        ${p.has ? '' : `<button class="mvb" type="button" data-a="mv" data-id="${esc(p.f.id)}" data-n="-1" aria-label="Un jour plus tôt">‹</button>`}
+        <span class="pn">${esc(p.f.name)}<small>${p.night ? 'Vol de nuit' : 'Vol de jour'}${p.prop ? ' · proposé' : p.has ? ' · calculé' : ''}</small></span>
+        ${p.has ? '' : `<button class="mvb" type="button" data-a="mv" data-id="${esc(p.f.id)}" data-n="1" aria-label="Un jour plus tard">›</button>`}</div>`).join('');
+    rows.push(`<div class="dr${un ? ' un' : ''}${d === t0 ? ' today' : ''}"><div class="dl"><b>${dt.toLocaleDateString('fr-FR', { weekday: 'short' })} ${dt.getDate()}</b><small>${dt.toLocaleDateString('fr-FR', { month: 'short' })}</small></div><div>${cells}</div><span class="nt ${nt[0]}">${nt[1]}</span></div>`);
+  }
+  const alerts = iss.length ? iss.map(x => `<div class="gap ${x.lvl}"><span class="pill ${x.lvl}" style="align-self:flex-start">${x.lvl === 'bad' ? 'Attention' : 'À surveiller'}</span><span>${x.txt}</span></div>`).join('')
+    : dated.length >= 2 ? `<div class="gap ok"><span class="pill ok" style="align-self:flex-start">Nuits OK</span><span>Chaque vol de nuit est suivi d'une nuit de récupération.</span></div>` : '';
+  const banner = hasProp ? `<div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px;border:1.5px dashed var(--accent)"><b style="font-size:17px">Planning proposé : pas encore validé</b><span class="note">Les vols en pointillés sont des propositions. Décale-les avec ‹ › si besoin.${S.propFail ? ` ${S.propFail} vol(s) n'ont trouvé aucune date libre.` : ''}</span><div class="acts"><button class="btn small" type="button" data-a="propok">Valider ces dates</button><button class="btn ghost small" type="button" data-a="propx">Annuler</button></div></div>` : '';
+  const pileH = pile.length ? `<div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px"><div class="fl-h"><b style="font-size:20px">Vols à placer</b><span class="pill">${pile.length}</span></div>
+      ${pile.map(p => `<div class="pile"><b>${esc(p.f.name)}</b><button class="chip" type="button" data-a="tognight" data-id="${esc(p.f.id)}">${p.night ? 'Nuit' : 'Jour'}</button><input type="date" id="pd-${esc(p.f.id)}" aria-label="Date de ${esc(p.f.name)}"></div>`).join('')}
+      <button class="btn" type="button" data-a="propose">Proposer un planning</button><span class="note">Chaque vol est placé à la première date libre à partir d'aujourd'hui, en respectant tes nuits de récupération et tes jours indisponibles.</span></div>` : '';
+  const cons = `<div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px"><b style="font-size:20px">Jours indisponibles</b>
+      <div class="chips">${DOW.map(([n, t]) => `<button class="chip" type="button" data-a="unavdow" data-n="${n}" aria-pressed="${(st.unavDow || []).includes(n)}">${t}</button>`).join('')}</div>
+      <div class="row2"><input type="date" id="unavD" aria-label="Date indisponible"><button class="btn ghost small" type="button" data-a="unavadd">Ajouter</button></div>
+      ${(st.unavDates || []).length ? `<div class="chips">${st.unavDates.map(x => `<button class="chip" type="button" data-a="unavdel" data-d="${esc(x)}" aria-label="Retirer ${esc(x)}">${dayFmt(dayMs(x))} ✕</button>`).join('')}</div>` : ''}</div>`;
+  return `<div style="display:flex;flex-direction:column;gap:12px">${banner}${alerts}${pileH}
+    <div class="sh"><h2 style="font-family:var(--display);font-size:24px;margin:0;font-weight:600">Frise des nuits</h2><div class="acts"><button class="btn ghost small" type="button" data-a="win" data-n="-1">‹ 7 j</button><button class="btn ghost small" type="button" data-a="win" data-n="0">Début</button><button class="btn ghost small" type="button" data-a="win" data-n="1">7 j ›</button></div></div>
+    <div class="fr">${rows.join('')}</div>${cons}</div>`;
+}
+function settingsHTML() {
+  const s = S.settings;
+  return `<div class="sh"><h2>Réglages</h2><button class="btn ghost small" type="button" data-a="settings">Fermer</button></div>
+    <div class="f"><label for="sSleep">Durée de sommeil visée (h)</label><input id="sSleep" type="number" min="3" max="12" step="0.5" value="${s.sleepH}"></div>
+    <div class="f"><label for="sPrep">Préparation avant le point de réveil (min)</label><input id="sPrep" type="number" min="0" max="240" step="5" value="${s.prepMin}"></div>`;
+}
+const tin = (id, label, val, ph) => `<div class="f"><label for="${id}">${label}</label><input id="${id}" class="tin" type="text" inputmode="numeric" placeholder="${ph || 'hh:mm'}" maxlength="5" autocomplete="off" value="${esc(val || '')}"></div>`;
+function formHTML() {
+  const f = S.edit === 'new' ? {} : S.flights.find(x => x.id === S.edit) || {};
+  const n = isoL(nowDT()).slice(0, 10), m = /([A-Za-z]{3,4})\s*(?:→|->|>|-)\s*([A-Za-z]{3,4})/.exec(f.name || ''), fr = f.from || (m ? m[1].toUpperCase() : ''), to = f.to || (m ? m[2].toUpperCase() : '');
+  return `<div class="sh"><h2>${S.edit === 'new' ? 'Ajouter un vol' : 'Modifier le vol'}</h2></div>
+    <div class="row2" style="grid-template-columns:1fr 1fr"><div class="f"><label for="fFrom">ICAO de départ</label><input id="fFrom" style="text-align:center;text-transform:uppercase" maxlength="4" placeholder="KORD" autocomplete="off" autocapitalize="characters" value="${esc(fr)}"></div><div class="f"><label for="fTo">ICAO d'arrivée</label><input id="fTo" style="text-align:center;text-transform:uppercase" maxlength="4" placeholder="LFPG" autocomplete="off" autocapitalize="characters" value="${esc(to)}"></div></div>
+    <div class="f"><label for="fDate">${ck('irl', 'IRL')} Date prévue du vol (facultatif)</label><input id="fDate" type="date" value="${esc(f.date || '')}"></div>
+    <div class="f"><label for="fNight">Type de vol</label><select id="fNight"><option value="night"${f.night !== 'day' ? ' selected' : ''}>Vol de nuit</option><option value="day"${f.night === 'day' ? ' selected' : ''}>Vol de jour</option></select></div>
+    <p class="hint">Sans date, le vol va dans la pile « Vols à placer » de l'onglet Planning.</p>
+    <div class="row2" style="grid-template-columns:1fr 1fr">${tin('fDepLoc', ck('sim', 'SIM') + ' Départ (local)', f.depLoc)}${tin('fArrLoc', 'Arrivée (heure locale de l’aéroport de départ)', f.arrLoc)}</div>
+    ${tin('fDur', 'Durée du vol (si pas d’arrivée)', f.dur && !f.arrLoc ? fromMin(f.dur) : '')}
+    <p class="hint">Heures de SimBrief converties en heure locale de l'aéroport de départ. Tu n'as rien d'autre à saisir avant le lancement.</p>
+    <p class="err" id="fErr" role="alert">${esc(S.err)}</p>
+    <div class="acts"><button class="btn" type="button" data-a="saveflight">Enregistrer</button><button class="btn ghost" type="button" data-a="closeform">Annuler</button></div>`;
+}
+function renderAll() {
+  document.querySelectorAll('[data-a="tab"].tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.k === S.tab)));
+  $('flights').innerHTML = flightsHTML(); $('plan').innerHTML = planHTML();
+  $('flights').hidden = S.tab !== 'flights'; $('plan').hidden = S.tab !== 'plan';
+}
+
+/* actions */
+function liveFmt(el) { let d = el.value.replace(/\D/g, '').slice(0, 4); if (d.length > 2) d = (d[0] > 2 && d.length === 3) ? d[0] + ':' + d.slice(1) : d.slice(0, 2) + ':' + d.slice(2); el.value = d; }
+document.addEventListener('input', e => { if (e.target.classList.contains('tin')) liveFmt(e.target); });
+document.addEventListener('focusout', e => { if (e.target.classList.contains('tin') && e.target.value) { const v = parseHM(e.target.value); if (v) e.target.value = v; } });
+document.addEventListener('change', e => {
+  const t = e.target.id, st = S.settings;
+  if (t.startsWith('pd-')) { const f = S.flights.find(x => 'pd-' + x.id === t); if (f && e.target.value) { f.date = e.target.value; delete S.prop[f.id]; save(); renderAll(); } return; }
+  if (t === 'sSleep') { const v = parseFloat(e.target.value); if (v >= 3 && v <= 12) st.sleepH = v; }
+  else if (t === 'sPrep') { const v = parseInt(e.target.value, 10); if (v >= 0 && v <= 240) st.prepMin = v; }
+  else return;
+  save(); renderAll();
+});
+function saveFlight() {
+  const fail = m => { S.err = m; $('fErr').textContent = m; };
+  const from = $('fFrom').value.trim().toUpperCase(), to = $('fTo').value.trim().toUpperCase(), name = from + ' → ' + to, date = $('fDate').value;
+  const dl = $('fDepLoc').value.trim() ? parseHM($('fDepLoc').value) : '', al = $('fArrLoc').value.trim() ? parseHM($('fArrLoc').value) : '', du = $('fDur').value.trim() ? parseHM($('fDur').value) : '';
+  if (!/^[A-Z]{4}$/.test(from) || !/^[A-Z]{4}$/.test(to)) return fail('Renseigne les deux codes ICAO sur quatre lettres, par exemple KORD et LFPG.');
+  if ([dl, al, du].includes(null)) return fail('Une heure est invalide. Tape quatre chiffres, par exemple 1825.');
+  let dur = 0;
+  if (al && dl) dur = ((toMin(al) - toMin(dl)) % 1440 + 1440) % 1440; else if (du) dur = toMin(du);
+  if (!dur) return fail('Donne l’heure de départ et d’arrivée, ou la durée du vol.');
+  const old = S.flights.find(x => x.id === S.edit) || {};
+  const o = { bedT: '', prep: '', wakeName: '', wakeUtc: '', etaUtc: '', irlD: '', irlT: '', utc: '', ...old, id: S.edit === 'new' ? Date.now().toString(36) : S.edit, name, date, night: $('fNight').value, from, to, depLoc: dl, arrLoc: al, dur };
+  if (date) delete S.prop[o.id];
+  if (S.edit === 'new') S.flights.push(o); else S.flights = S.flights.map(x => x.id === o.id ? o : x);
+  S.edit = null; S.err = ''; $('formBox').hidden = true; save(); renderAll();
+}
+function saveSim(id) {
+  const f = S.flights.find(x => x.id === id); if (!f) return;
+  const fail = m => { S.err = m; $('sErr').textContent = m; };
+  const g = k => $(k).value.trim() ? parseHM($(k).value) : '';
+  const d = $('sIrlD').value, it = g('sIrlT'), u = g('sUtc'), wu = g('sWu'), eta = g('sEta'), bed = g('sBed');
+  if ([it, u, wu, eta, bed].includes(null)) return fail('Une heure est invalide. Tape quatre chiffres, par exemple 0125.');
+  if (!d || !it || !u) return fail('Renseigne l’heure réelle et l’UTC du sim, relevées au même instant.');
+  f.irlD = d; f.irlT = it; f.utc = u; f.wakeName = $('sName').value.trim().toUpperCase(); f.wakeUtc = wu; f.etaUtc = eta; f.bedT = bed; const pv = parseInt($('sPrepF').value, 10); f.prep = pv >= 0 && pv <= 240 ? pv : '';
+  S.setOpen = null; S.err = ''; save(); renderAll();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+  if (a !== 'del' && S.confirmDel) S.confirmDel = null;
+  const fl = () => S.flights.find(x => x.id === b.dataset.id);
+  if (a === 'tab') { S.tab = b.dataset.k; S.err = ''; renderAll(); window.scrollTo(0, 0); }
+  else if (a === 'settings') { const x = $('settingsBox'); x.hidden = !x.hidden; if (!x.hidden) { x.innerHTML = settingsHTML(); x.scrollIntoView({ block: 'start' }); } }
+  else if (a === 'add' || a === 'edit') { S.edit = a === 'add' ? 'new' : b.dataset.id; S.err = ''; const x = $('formBox'); x.innerHTML = formHTML(); x.hidden = false; x.scrollIntoView({ block: 'start' }); }
+  else if (a === 'closeform') { S.edit = null; $('formBox').hidden = true; }
+  else if (a === 'saveflight') saveFlight();
+  else if (a === 'set') { S.setOpen = b.dataset.id; S.err = ''; renderAll(); }
+  else if (a === 'prepchip') { $('sPrepF').value = b.dataset.n; document.querySelectorAll('[data-a="prepchip"]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }
+  else if (a === 'setx') { S.setOpen = null; renderAll(); }
+  else if (a === 'setok') saveSim(b.dataset.id);
+  else if (a === 'propose') { propose(); renderAll(); }
+  else if (a === 'propok') { S.flights.forEach(f => { if (S.prop[f.id]) f.date = S.prop[f.id]; }); S.prop = {}; S.propFail = 0; save(); renderAll(); }
+  else if (a === 'propx') { S.prop = {}; S.propFail = 0; renderAll(); }
+  else if (a === 'mv') { const f = fl(), n = +b.dataset.n; if (f) { if (S.prop[f.id]) S.prop[f.id] = isoD(addDays(dayMs(S.prop[f.id]), n)); else if (f.date) { f.date = isoD(addDays(dayMs(f.date), n)); save(); } renderAll(); } }
+  else if (a === 'tognight') { const f = fl(); if (f) { f.night = f.night === 'day' ? 'night' : 'day'; save(); renderAll(); } }
+  else if (a === 'win') { const n = +b.dataset.n; S.off = n === 0 ? 0 : S.off + n; renderAll(); }
+  else if (a === 'unavdow') { const n = +b.dataset.n, st = S.settings, i = st.unavDow.indexOf(n); if (i >= 0) st.unavDow.splice(i, 1); else st.unavDow.push(n); save(); renderAll(); }
+  else if (a === 'unavadd') { const v = $('unavD').value, st = S.settings; if (v && !st.unavDates.includes(v)) { st.unavDates.push(v); st.unavDates.sort(); save(); renderAll(); } }
+  else if (a === 'unavdel') { S.settings.unavDates = S.settings.unavDates.filter(x => x !== b.dataset.d); save(); renderAll(); }
+  else if (a === 'del') { S.confirmDel = b.dataset.id; renderAll(); }
+  else if (a === 'delc') { S.flights = S.flights.filter(f => f.id !== b.dataset.id); S.confirmDel = null; save(); renderAll(); }
+});
+load(); renderAll();
+setInterval(() => { if (!document.hidden && S.tab === 'flights' && !S.edit && !S.setOpen && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) $('flights').innerHTML = flightsHTML(); }, 60000);
+</script>
+
+</body></html>
