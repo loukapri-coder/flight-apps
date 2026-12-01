@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<title>Cabine</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: cabin preview on the left (seat's point of view), control column on the right; stacks on narrow screens. Dark first, like a cockpit panel. */
+:root {
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --body: 'Barlow', 'Segoe UI', system-ui, sans-serif;
+  --bg: #0b0f17; --surface: #131a26; --soft: #0e1420; --ink: #e8edf6; --muted: #97a3b8; --line: #243047;
+  --accent: #6aa7ff; --accent-ink: #06101f; --accent-soft: #16243d;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #eef1f6; --surface: #ffffff; --soft: #f3f5f9; --ink: #0e1a2b; --muted: #55627a; --line: #d6dce6;
+    --accent: #1f5fd0; --accent-ink: #ffffff; --accent-soft: #e3ecfb; color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #eef1f6; --surface: #ffffff; --soft: #f3f5f9; --ink: #0e1a2b; --muted: #55627a; --line: #d6dce6;
+  --accent: #1f5fd0; --accent-ink: #ffffff; --accent-soft: #e3ecfb; color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.4;
+  padding-block: 16px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.top h1 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 30px; letter-spacing: .05em; text-transform: uppercase; }
+.top .pick { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.lab { display: flex; flex-direction: column; gap: 4px; }
+.lab > span, .card h2 { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0; }
+.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; border-radius: 9px; padding: 9px 14px; min-height: 44px; font-weight: 600; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+.view { position: sticky; top: 16px; border-radius: 14px; overflow: hidden; background: #000; border: 1px solid var(--line); }
+#cab { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 620; max-width: 100%; }
+.cap { position: absolute; left: 12px; bottom: 12px; background: rgba(0,0,0,.55); color: #fff; padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 500; backdrop-filter: blur(6px); }
+.ctl { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.scn { border: 1.5px solid var(--line); background: var(--soft); border-radius: 10px; padding: 10px; min-height: 58px; text-align: left; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.scn b { font-weight: 600; overflow-wrap: anywhere; }
+.scn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.dots { display: flex; gap: 3px; }
+.dots i { flex: 1; height: 8px; border-radius: 4px; }
+.zone { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.zone:first-of-type { border-top: 0; padding-top: 0; }
+.zh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.zn { font-weight: 600; }
+.zh output { color: var(--muted); font-variant-numeric: tabular-nums; }
+.zc { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+input[type=color] { width: 48px; height: 44px; padding: 2px; border: 1.5px solid var(--line); background: var(--soft); border-radius: 10px; flex: none; }
+.sw { display: flex; gap: 8px; flex-wrap: wrap; }
+.sw button { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1.5px var(--line); padding: 0; }
+input[type=range] { width: 100%; height: 36px; accent-color: var(--accent); }
+.save { display: flex; gap: 8px; flex-wrap: wrap; }
+.save input { flex: 1 1 140px; min-width: 0; min-height: 44px; border: 1.5px solid var(--line); background: var(--soft); border-radius: 10px; padding: 8px 12px; }
+.btn { border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 600; border-radius: 10px; padding: 10px 16px; min-height: 44px; }
+.mine { display: flex; flex-direction: column; gap: 8px; }
+.mine .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.x { width: 44px; border: 1.5px solid var(--line); background: transparent; border-radius: 10px; color: var(--muted); font-size: 18px; }
+.note { color: var(--muted); font-size: 13px; margin: 0; }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } .view { position: relative; top: 0; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+/* ---- onglet Cabine ---- */
+.plan-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.plan-bar h2 { font-size: 14px; }
+.planscroll { overflow-x: auto; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); }
+.planscroll svg { display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 2px solid var(--line); }
+.plgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; align-items: start; }
+@media (max-width: 1000px) { .plgrid { grid-template-columns: minmax(0, 1fr); } }
+.paxrow { display: flex; flex-direction: column; gap: 6px; }
+.paxrow label { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.paxin { display: flex; align-items: center; gap: 10px; }
+.paxin input { width: 110px; min-height: 44px; border: 1.5px solid var(--line); background: var(--soft); border-radius: 10px; padding: 8px 12px; font-size: 18px; text-align: center; }
+.chk { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.chk input { width: 22px; height: 22px; accent-color: var(--accent); }
+.playrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.clock { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.clock b { font-family: var(--display); font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pl-fus { fill: var(--surface); stroke: var(--line); stroke-width: 5; }
+.pl-cell { fill: var(--accent-soft); stroke: var(--line); stroke-width: 2; }
+.pl-t { fill: var(--muted); font-family: var(--body); font-weight: 600; text-anchor: middle; }
+.pl-row { fill: var(--muted); font-family: var(--display); text-anchor: middle; }
+.pl-door { fill: var(--accent); }
+.pl-exit { fill: #ff9f1a; }
+.pl-band { stroke: var(--line); stroke-width: 4; }
+.pl-seat { stroke-width: 3; }
+.pl-seat.e { fill: var(--bg); stroke: var(--line); opacity: .55; }
+.pl-seat.w { fill: var(--accent-soft); stroke: var(--accent); }
+.pl-seat.g { fill: transparent; stroke: var(--line); }
+.pl-seat.s { fill: #3ecf8e; stroke: #25a46e; }
+.pl-seat.cJ.w, .pl-seat.cJ.e { stroke: #d9a93b; } .pl-seat.cP.w, .pl-seat.cP.e { stroke: #b58cff; }
+.px { fill: #ffb454; stroke: rgba(0,0,0,.45); stroke-width: 3; }
+.px.b { fill: #ff5d5d; }
+</style>
+</head><body>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Cabine</h1>
+    <div class="seg" id="tabSeg"><button type="button" data-t="plan">Cabine</button><button type="button" data-t="light">Lumière</button></div>
+  </header>
+  <section id="tabPlan">
+    <div class="plan-top">
+      <div class="lab"><span>Appareil</span><div class="seg" id="acSeg"></div></div>
+    </div>
+    <div id="lcBox" class="plan-top" style="margin-top:12px" hidden><div class="lab"><span>Configuration</span><div class="seg" id="lcSeg"><button type="button" data-pl="lc" data-v="0">Standard</button><button type="button" data-pl="lc" data-v="1">Low cost (classe unique, plus dense)</button></div></div></div>
+    <div class="card" style="margin-top:16px">
+      <div class="plan-bar"><h2 id="planT"></h2><div class="lab" style="flex-direction:row;align-items:center;gap:8px"><span>Zoom</span><div class="seg" id="zoomSeg"><button type="button" data-pl="z" data-v="1">Ajusté</button><button type="button" data-pl="z" data-v="1.6">×1,6</button><button type="button" data-pl="z" data-v="2.4">×2,4</button></div></div></div>
+      <div class="planscroll" id="planBox"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="plgrid">
+      <section class="card"><h2>Passagers</h2>
+        <div class="seg" id="fillSeg"></div>
+        <div class="paxrow"><label for="paxIn">Nombre de passagers</label><div class="paxin"><input id="paxIn" type="number" inputmode="numeric" min="1" step="1"><span id="paxMax" class="note"></span></div></div>
+        <label class="chk"><input id="prioChk" type="checkbox"><span>Affaires et Premium embarquent d'abord</span></label>
+        <button class="btn" id="redrawBtn" type="button">Nouveau tirage des sièges</button></section>
+      <section class="card"><h2>Scénario</h2>
+        <div class="seg" id="modeSeg"><button type="button" data-pl="m" data-v="board">Embarquement</button><button type="button" data-pl="m" data-v="deplane">Débarquement</button></div>
+        <div id="stratBox"><div class="lab"><span>Ordre d'embarquement</span><div class="seg" id="stratSeg"></div></div></div>
+        <p class="note" id="scenNote"></p></section>
+      <section class="card"><h2>Lecture</h2>
+        <div class="playrow"><button class="btn" id="playBtn" type="button">Lecture</button><button class="x" id="rewBtn" type="button" aria-label="Revenir au début">⟲</button><div class="seg" id="speedSeg"></div></div>
+        <input id="scrub" type="range" min="0" max="1" value="0" step="1" aria-label="Position dans la simulation">
+        <div class="clock"><b id="clk">00:00</b><span id="res" class="note"></span></div></section>
+    </div>
+  </section>
+  <section id="tabLight" hidden>
+  <div class="top" style="margin-bottom:16px"><div class="pick">
+      <div class="lab"><span>Avion</span><div class="seg" id="cabinSeg"><button type="button" data-v="a320">Monocouloir</button><button type="button" data-v="a330">Bicouloir</button></div></div>
+      <div class="lab"><span>Point de vue</span><div class="seg" id="seatSeg"><button type="button" data-v="door">Porte avant gauche</button><button type="button" data-v="window">Siège hublot</button><button type="button" data-v="aisle">Siège couloir</button></div></div>
+    </div></div>
+
+  <div class="grid">
+    <div class="view">
+      <svg id="cab" viewBox="0 0 1000 620" role="img" aria-label="Aperçu de la cabine vue depuis un siège"></svg>
+      <div class="cap" id="cap"></div>
+    </div>
+
+    <div class="ctl">
+      <section class="card"><h2>Scènes</h2><div class="scenes" id="scenes"></div></section>
+      <section class="card"><h2>Zones d'éclairage</h2><div id="zones"></div></section>
+      <section class="card"><h2>Hublots</h2><div class="seg" id="skySeg"></div></section>
+      <section class="card"><h2>Durée de transition</h2><div class="seg" id="durSeg"></div>
+        <p class="note">S'applique quand tu changes de scène.</p></section>
+      <section class="card"><h2>Packs de compagnie</h2><div class="seg" id="packSeg"></div>
+        <div class="save"><input id="packIn" maxlength="24" placeholder="Nom de la compagnie" autocomplete="off"><button class="btn" id="packBtn" type="button">Créer le pack</button></div>
+        <button class="x" id="packDel" type="button" hidden style="width:auto;padding:0 14px;min-height:44px"></button>
+        <p class="note">Un pack regroupe tes scènes pour une compagnie. Les scènes de base restent communes à tous les packs.</p></section>
+      <section class="card"><h2 id="mineT">Mes scènes</h2>
+        <div class="save"><input id="nameIn" maxlength="24" placeholder="Nom de la scène" autocomplete="off"><button class="btn" id="saveBtn" type="button">Enregistrer</button></div>
+        <div class="mine" id="mine"></div>
+        <p class="note">Aperçu stylisé. Tes scènes sont enregistrées sur cet appareil.</p></section>
+    </div>
+  </div>
+  </section>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg', LS = 'lumiere-cabine-v1';
+const $ = id => document.getElementById(id);
+const hex2rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgb2hex = a => '#' + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+const rgbs = a => `rgb(${a.map(v => Math.round(Math.max(0, Math.min(255, v)))).join(',')})`;
+
+const ZONES = [['ceil', 'Plafond'], ['bins', 'Coffres à bagages'], ['walls', 'Parois et hublots'], ['floor', 'Allée (sol)']];
+const SKY = { jour: { n: 'Jour', t: '#8fc8ff', b: '#eaf6ff' }, aube: { n: 'Aube', t: '#7f93cf', b: '#ffd6ae' }, crep: { n: 'Crépuscule', t: '#2a2f5a', b: '#ff7a5c' }, nuit: { n: 'Nuit', t: '#04060c', b: '#0b1226' } };
+const Z = (a, b, c, d) => ({ ceil: a, bins: b, walls: c, floor: d });
+const SCENES = [
+  { k: 'embarq', n: 'Embarquement', sky: 'jour', z: Z(['#fff1dc', 90], ['#fff1dc', 85], ['#ffe6c4', 80], ['#ffd9a0', 40]) },
+  { k: 'croisiere', n: 'Croisière', sky: 'jour', z: Z(['#dfeaff', 65], ['#dfeaff', 55], ['#e9f0ff', 55], ['#ffd9a0', 25]) },
+  { k: 'repas', n: 'Repas', sky: 'crep', z: Z(['#ffd6a0', 75], ['#ffc98a', 65], ['#ffbe7a', 60], ['#ffb561', 30]) },
+  { k: 'nuit', n: 'Nuit', sky: 'nuit', z: Z(['#3a2f8f', 22], ['#4b3bb5', 18], ['#2f3d9a', 20], ['#ff9a3c', 12]) },
+  { k: 'reveil', n: 'Réveil', sky: 'aube', z: Z(['#ffd7a6', 58], ['#ffcf9c', 50], ['#ffd7a6', 54], ['#ffc684', 22]) },
+  { k: 'atterro', n: 'Atterrissage', sky: 'jour', z: Z(['#ffffff', 90], ['#f5f9ff', 85], ['#ffffff', 85], ['#fff0d0', 40]) }
+];
+const SWATCHES = ['#fff1dc', '#ffffff', '#cfe4ff', '#ffb561', '#ff7fa0', '#6a4fe0', '#2f6bff'];
+const DURS = [[0, 'Instantané'], [3, '3 s'], [10, '10 s'], [30, '30 s']];
+const CAB = {
+  a320: { blocks: [3, 3], sw: .46, aisle: .5, hw: 1.85, pitch: .78, rows: 14, wallTop: 1.5, binIn: 1.1, binLowY: 1.62, binTopX: 1.05, binTopY: 2.0, cx: .72, ceilY: 2.17, winY: [.78, 1.2], seat: '#2f4a7a', head: '#4263a0' },
+  a330: { blocks: [3, 3, 3], sw: .48, aisle: .5, hw: 2.9, pitch: .8, rows: 12, wallTop: 1.55, binIn: 1.7, binLowY: 1.7, binTopX: 1.6, binTopY: 2.1, cx: 1.0, ceilY: 2.35, winY: [.8, 1.24], seat: '#4f5b6e', head: '#697689' }
+};
+
+/* ---- state ---- */
+let S = { cabin: 'a320', seat: 'door', dur: 3, sky: 'jour', scene: 'croisiere', saved: [], packs: [], pack: '', z: {} };
+let cur = null, anim = null;
+function toState(z, sky) {
+  const o = { z: {}, sky: { t: hex2rgb(SKY[sky].t), b: hex2rgb(SKY[sky].b) } };
+  for (const [k] of ZONES) o.z[k] = { c: hex2rgb(z[k][0]), b: z[k][1] };
+  return o;
+}
+function snap() { const o = { z: {}, sky: { t: cur.sky.t.slice(), b: cur.sky.b.slice() } }; for (const [k] of ZONES) o.z[k] = { c: cur.z[k].c.slice(), b: cur.z[k].b }; return o; }
+function zonesHex() { const o = {}; for (const [k] of ZONES) o[k] = [rgb2hex(cur.z[k].c), Math.round(cur.z[k].b)]; return o; }
+function load() {
+  try { const v = JSON.parse(localStorage.getItem(LS)); if (v) { for (const k of ['cabin', 'seat', 'dur', 'sky', 'scene', 'saved', 'packs', 'pack', 'z']) if (v[k] !== undefined) S[k] = v[k]; } } catch (e) {}
+  if (!CAB[S.cabin]) S.cabin = 'a320'; if (!SKY[S.sky]) S.sky = 'jour'; if (!Array.isArray(S.saved)) S.saved = []; if (!Array.isArray(S.packs)) S.packs = [];
+  S.saved = S.saved.filter(x => x.p && S.packs.some(p => p.k === x.p)); if (!S.packs.some(p => p.k === S.pack)) S.pack = S.packs.length ? S.packs[0].k : '';
+  const base = SCENES.find(s => s.k === S.scene) || SCENES[1];
+  const z = ZONES.every(([k]) => S.z && S.z[k]) ? S.z : base.z;
+  cur = toState(z, S.sky);
+}
+let saveT;
+function persist() { clearTimeout(saveT); saveT = setTimeout(() => { try { S.z = zonesHex(); localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }, 250); }
+
+/* ---- lighting ---- */
+const AMB = .05;
+const lightOf = k => cur.z[k].c.map(v => v / 255 * cur.z[k].b / 100);
+function lit(base, k, m = 1) { const l = lightOf(k), b = hex2rgb(base); return rgbs(b.map((v, i) => v * m * (AMB + (1 - AMB) * l[i]))); }
+function litAvg(base, m = 1) { const ls = ['ceil', 'bins', 'walls'].map(lightOf), b = hex2rgb(base); return rgbs(b.map((v, i) => v * m * (AMB + (1 - AMB) * (ls[0][i] + ls[1][i] + ls[2][i]) / 3))); }
+
+/* ---- geometry: one-point perspective from the seat ---- */
+let EY = 1.15, zOff = 0; const F = 540, CX = 500, CY = 290;
+let C, ex, zf, g, items, stopT, stopB;
+function P(x, y, z) { z = Math.max(z, .12); return [CX + F * (x - ex) / z, CY - F * (y - EY) / z]; }
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+const pts = a => a.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+function poly(points, upd, attrs) { const e = el('polygon', { points: pts(points), ...(attrs || {}) }, g); items.push(() => upd(e)); return e; }
+const strip = (xa, ya, xb, yb, z0 = .12, z1 = zf) => [P(xa, ya, z0), P(xa, ya, z1), P(xb, yb, z1), P(xb, yb, z0)];
+const plane = (x, y0, y1, z0, z1) => [P(x, y0, z0), P(x, y0, z1), P(x, y1, z1), P(x, y1, z0)];
+function seatLayout(C) {
+  const tot = C.blocks.reduce((a, b) => a + b, 0) * C.sw + (C.blocks.length - 1) * C.aisle; let x = -tot / 2; const centers = [], aisles = [];
+  C.blocks.forEach((n, bi) => { for (let i = 0; i < n; i++) { centers.push(x + C.sw / 2); x += C.sw; } if (bi < C.blocks.length - 1) { aisles.push([x, x + C.aisle]); x += C.aisle; } });
+  return { centers, aisles };
+}
+function led(k, x, y, w) {
+  const a = P(x, y, .15), b = P(x, y, zf), at = { x1: a[0], y1: a[1], x2: b[0], y2: b[1], 'stroke-linecap': 'round' };
+  const glow = el('line', { ...at, 'stroke-width': w * 5, filter: 'url(#bl)' }, g); glow.style.mixBlendMode = 'screen';
+  const core = el('line', { ...at, 'stroke-width': w }, g);
+  items.push(() => { const c = cur.z[k].c, o = cur.z[k].b / 100; glow.setAttribute('stroke', rgbs(c)); glow.setAttribute('opacity', (o * .85).toFixed(3)); core.setAttribute('stroke', rgbs(c.map(v => v + (255 - v) * .45))); core.setAttribute('opacity', Math.min(1, o * 1.15).toFixed(3)); });
+}
+function build() {
+  C = CAB[S.cabin]; const sl = seatLayout(C); const door = S.seat === 'door'; ex = door ? -C.hw * .5 : S.seat === 'window' ? sl.centers[0] : sl.centers[C.blocks[0] - 1]; EY = door ? 1.62 : 1.15; zOff = door ? 1.1 : 0;
+  zf = .5 + zOff + C.rows * C.pitch; const svg = $('cab'); svg.innerHTML = ''; items = [];
+  const defs = el('defs', {}, svg);
+  const sg = el('linearGradient', { id: 'sky', x1: 0, y1: 0, x2: 0, y2: 1 }, defs); stopT = el('stop', { offset: '0' }, sg); stopB = el('stop', { offset: '1' }, sg);
+  const bl = el('filter', { id: 'bl', filterUnits: 'userSpaceOnUse', x: -100, y: -100, width: 1200, height: 820 }, defs); el('feGaussianBlur', { stdDeviation: 6 }, bl);
+  const vg = el('radialGradient', { id: 'vg', cx: .5, cy: .42, r: .78 }, defs);
+  el('stop', { offset: '.55', 'stop-color': '#000', 'stop-opacity': 0 }, vg); el('stop', { offset: '1', 'stop-color': '#000', 'stop-opacity': .6 }, vg);
+  g = el('g', {}, svg);
+  const { hw, ceilY, binIn, binLowY, binTopX, binTopY, cx, wallTop } = C;
+  // back wall and curtain
+  poly([P(-hw, 0, zf), P(hw, 0, zf), P(hw, ceilY, zf), P(-hw, ceilY, zf)], e => e.setAttribute('fill', litAvg('#a9a396', .8)));
+  poly([P(-.55, 0, zf), P(.55, 0, zf), P(.55, 1.95, zf), P(-.55, 1.95, zf)], e => e.setAttribute('fill', litAvg('#2f5560', .8)));
+  // floor and aisles
+  poly(strip(-hw, 0, hw, 0), e => e.setAttribute('fill', lit('#2b2f3a', 'floor', .9)));
+  sl.aisles.forEach(a => poly(strip(a[0], 0, a[1], 0), e => e.setAttribute('fill', lit('#4a5064', 'floor', 1.1))));
+  // ceiling and coves
+  poly(strip(-cx, ceilY, cx, ceilY), e => e.setAttribute('fill', lit('#e3ded4', 'ceil')));
+  [-1, 1].forEach(sx => {
+    poly(strip(sx * binTopX, binTopY, sx * cx, ceilY), e => e.setAttribute('fill', lit('#d8d3c9', 'ceil', .9)));
+    poly(strip(sx * hw, 0, sx * hw, wallTop), e => e.setAttribute('fill', lit('#cfc9bf', 'walls')));
+    poly(strip(sx * hw, wallTop, sx * binIn, binLowY), e => e.setAttribute('fill', lit('#b9b3a9', 'bins', .8)));
+    poly(strip(sx * binIn, binLowY, sx * binTopX, binTopY), e => e.setAttribute('fill', lit('#d9d4ca', 'bins', .95)));
+    poly(strip(sx * hw, wallTop, sx * binTopX, binTopY), e => e.setAttribute('fill', lit('#c4beb4', 'bins', .85)));
+    // bin door gaps
+    for (let z = 1.1; z < zf; z += 1.56) { const a = P(sx * binIn, binLowY, z), b = P(sx * binTopX, binTopY, z); const ln = el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], 'stroke-width': 1.6 }, g); items.push(() => ln.setAttribute('stroke', lit('#40403c', 'bins'))); }
+    // windows
+    for (let i = 0; i <= C.rows; i++) {
+      const zc = -.38 + i * C.pitch; if (zc + .2 < .14) continue;
+      const [y0, y1] = C.winY;
+      poly(plane(sx * hw, y0 - .07, y1 + .07, zc - .15, zc + .15), e => { const c = lit('#e6e1d8', 'walls'); e.setAttribute('fill', c); e.setAttribute('stroke', c); }, { 'stroke-width': 10, 'stroke-linejoin': 'round' });
+      poly(plane(sx * hw, y0, y1, zc - .115, zc + .115), () => {}, { fill: 'url(#sky)', stroke: 'url(#sky)', 'stroke-width': 6, 'stroke-linejoin': 'round' });
+    }
+  });
+  // LED strips
+  [-1, 1].forEach(sx => { led('ceil', sx * cx, ceilY, 3); led('bins', sx * binIn, binLowY, 3); led('walls', sx * hw, .58, 3); });
+  sl.aisles.forEach(a => { led('floor', a[0], .02, 2.5); led('floor', a[1], .02, 2.5); });
+  // seat rows, far to near
+  for (let i = C.rows - 1; i >= 0; i--) {
+    const z = .5 + zOff + i * C.pitch, fog = 1 - .4 * (z / zf), hs = C.sw / 2 - .02;
+    sl.centers.forEach(c => {
+      const a = P(c - hs, 1.12, z), b = P(c + hs, .12, z), ha = P(c - hs * .66, 1.24, z), hb = P(c + hs * .66, .95, z);
+      const r = el('rect', { x: a[0], y: a[1], width: b[0] - a[0], height: b[1] - a[1], rx: .028 * F / z }, g);
+      const h = el('rect', { x: ha[0], y: ha[1], width: hb[0] - ha[0], height: hb[1] - ha[1], rx: .035 * F / z }, g);
+      items.push(() => { r.setAttribute('fill', litAvg(C.seat, fog)); h.setAttribute('fill', litAvg(C.head, fog * 1.05)); });
+    });
+  }
+  el('rect', { x: 0, y: 0, width: 1000, height: 620, fill: 'url(#vg)', 'pointer-events': 'none' }, g);
+  paint();
+}
+function paint() {
+  stopT.setAttribute('stop-color', rgbs(cur.sky.t)); stopB.setAttribute('stop-color', rgbs(cur.sky.b));
+  items.forEach(f => f());
+}
+
+/* ---- transitions ---- */
+const lerp = (a, b, t) => a + (b - a) * t, lerpA = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
+function goTo(scene, skyKey, dur) {
+  cancelAnimationFrame(anim); const from = snap(), to = toState(scene.z, skyKey);
+  if (!dur) { cur = to; paint(); syncUI(); persist(); return; }
+  const t0 = performance.now();
+  const step = now => {
+    const u = Math.min(1, (now - t0) / (dur * 1000)), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    const o = { z: {}, sky: { t: lerpA(from.sky.t, to.sky.t, e), b: lerpA(from.sky.b, to.sky.b, e) } };
+    for (const [k] of ZONES) o.z[k] = { c: lerpA(from.z[k].c, to.z[k].c, e), b: lerp(from.z[k].b, to.z[k].b, e) };
+    cur = o; paint(); syncUI(true);
+    if (u < 1) anim = requestAnimationFrame(step); else persist();
+  };
+  anim = requestAnimationFrame(step);
+}
+
+/* ---- UI ---- */
+function buildUI() {
+  $('zones').innerHTML = ZONES.map(([k, n]) => `<div class="zone" data-k="${k}"><div class="zh"><span class="zn">${n}</span><output></output></div>
+    <div class="zc"><input type="color" aria-label="Couleur : ${n}"><div class="sw">${SWATCHES.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div></div>
+    <input type="range" min="0" max="100" step="1" aria-label="Luminosité : ${n}"></div>`).join('');
+  $('skySeg').innerHTML = Object.entries(SKY).map(([k, s]) => `<button type="button" data-v="${k}">${s.n}</button>`).join('');
+  $('durSeg').innerHTML = DURS.map(([v, n]) => `<button type="button" data-v="${v}">${n}</button>`).join('');
+}
+let confirmPack = false;
+const packScenes = () => S.saved.filter(s => s.p === S.pack);
+function allScenes() { return [...SCENES.map(s => ({ ...s, own: false })), ...packScenes().map(s => ({ ...s, own: true }))]; }
+function syncUI(light) {
+  for (const [k] of ZONES) {
+    const row = document.querySelector(`.zone[data-k="${k}"]`), b = Math.round(cur.z[k].b);
+    row.querySelector('input[type=color]').value = rgb2hex(cur.z[k].c); row.querySelector('input[type=range]').value = b; row.querySelector('output').textContent = b + ' %';
+  }
+  if (light) return;
+  const press = (id, v) => document.querySelectorAll('#' + id + ' button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
+  press('cabinSeg', S.cabin); press('seatSeg', S.seat); press('skySeg', S.sky); press('durSeg', S.dur);
+  $('scenes').innerHTML = allScenes().filter(s => !s.own).map(sceneBtn).join('');
+  const pk = S.packs.find(p => p.k === S.pack);
+  $('packSeg').innerHTML = S.packs.length ? S.packs.map(p => `<button type="button" data-p="${p.k}" aria-pressed="${p.k === S.pack}">${p.n.replace(/</g, '&lt;')}</button>`).join('') : '<p class="note">Aucun pack pour l\'instant.</p>';
+  $('packDel').hidden = !pk; $('packDel').textContent = confirmPack ? 'Confirmer la suppression' : 'Supprimer ce pack';
+  $('mineT').textContent = pk ? 'Scènes de ' + pk.n : 'Mes scènes'; $('saveBtn').disabled = !pk; $('nameIn').disabled = !pk;
+  $('mine').innerHTML = !pk ? '<p class="note">Crée un pack de compagnie pour y enregistrer tes scènes.</p>' : packScenes().length ? packScenes().map(s => `<div class="row">${sceneBtn({ ...s, own: true })}<button class="x" type="button" data-del="${s.k}" aria-label="Supprimer ${s.n}">×</button></div>`).join('') : '<p class="note">Aucune scène dans ce pack pour l\'instant.</p>';
+  const sc = allScenes().find(s => s.k === S.scene); $('cap').textContent = sc ? 'Scène : ' + sc.n : 'Réglage manuel';
+}
+function sceneBtn(s) { return `<button class="scn" type="button" data-s="${s.k}" aria-pressed="${S.scene === s.k}"><span class="dots">${ZONES.map(([k]) => `<i style="background:${s.z[k][0]};opacity:${.35 + s.z[k][1] / 160}"></i>`).join('')}</span><b>${s.n.replace(/</g, '&lt;')}</b></button>`; }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id !== 'packDel') confirmPack = false;
+  if (b.dataset.p) { S.pack = b.dataset.p; S.scene = null; syncUI(); persist(); }
+  else if (b.id === 'packBtn') { const n = $('packIn').value.trim(); if (n) { const p = { k: 'p' + Date.now().toString(36), n }; S.packs.push(p); S.pack = p.k; $('packIn').value = ''; syncUI(); persist(); } }
+  else if (b.id === 'packDel') { if (!confirmPack) { confirmPack = true; syncUI(); } else { confirmPack = false; S.saved = S.saved.filter(x => x.p !== S.pack); S.packs = S.packs.filter(p => p.k !== S.pack); S.pack = S.packs.length ? S.packs[0].k : ''; S.scene = null; syncUI(); persist(); } }
+  else if (b.dataset.s) { const s = allScenes().find(x => x.k === b.dataset.s); if (s) { S.scene = s.k; S.sky = s.sky; goTo(s, s.sky, S.dur); syncUI(); } }
+  else if (b.dataset.del) { S.saved = S.saved.filter(x => x.k !== b.dataset.del); if (S.scene === b.dataset.del) S.scene = null; syncUI(); persist(); }
+  else if (b.dataset.c) { const k = b.closest('.zone').dataset.k; manual(k, { c: hex2rgb(b.dataset.c) }); }
+  else if (b.closest('#cabinSeg')) { S.cabin = b.dataset.v; build(); syncUI(); persist(); }
+  else if (b.closest('#seatSeg')) { S.seat = b.dataset.v; build(); syncUI(); persist(); }
+  else if (b.closest('#skySeg')) { S.sky = b.dataset.v; S.scene = null; goTo({ z: zonesHex() }, S.sky, S.dur); syncUI(); }
+  else if (b.closest('#durSeg')) { S.dur = Number(b.dataset.v); syncUI(); persist(); }
+  else if (b.id === 'saveBtn') {
+    if (!S.pack) return;
+    const n = $('nameIn').value.trim() || 'Scène ' + (packScenes().length + 1);
+    const s = { k: 'u' + Date.now().toString(36), n, p: S.pack, sky: S.sky, z: zonesHex() }; S.saved.push(s); S.scene = s.k; $('nameIn').value = ''; syncUI(); persist();
+  }
+});
+document.addEventListener('input', e => {
+  const row = e.target.closest('.zone'); if (!row) return; const k = row.dataset.k;
+  if (e.target.type === 'color') manual(k, { c: hex2rgb(e.target.value) }); else if (e.target.type === 'range') manual(k, { b: Number(e.target.value) });
+});
+function manual(k, ch) { cancelAnimationFrame(anim); Object.assign(cur.z[k], ch); S.scene = null; paint(); syncUI(); persist(); }
+
+load(); if (!['door', 'window', 'aisle'].includes(S.seat)) S.seat = 'door'; buildUI(); build(); syncUI();
+
+/* ======== ONGLET CABINE : plans standard, embarquement et débarquement ======== */
+const PK = 'cabine-plan-v1', CELL = 46, AIS = 50, DT = .5, MAXS = 9000;
+const CLS = { J: { n: 'Affaires', r: 0 }, P: { n: 'Premium', r: 1 }, Y: { n: 'Économie', r: 2 } };
+/* dispositions standard (approximatives, en cm) : svc = zone de service [largeur, cellules par bloc de sièges, porte], rows = rangées */
+const AC = {
+  a319: { n: 'A319', light: 'a320', nose: 300, tail: 420, items: [['svc', 200, ['WC', 'G'], 'L1'], ['rows', 'J', 3, [2, 2], 108], ['rows', 'Y', 8, [3, 3], 78], ['exit'], ['rows', 'Y', 11, [3, 3], 78], ['svc', 260, ['G', 'WC'], 'L2']] },
+  a319lc: { n: 'A319', sub: 'Low cost', light: 'a320', nose: 300, tail: 420, items: [['svc', 160, ['WC', 'G'], 'L1'], ['rows', 'Y', 10, [3, 3], 74], ['exit'], ['rows', 'Y', 14, [3, 3], 74], ['svc', 220, ['G', 'WC'], 'L2']] },
+  b738lc: { n: '737-800', sub: 'Low cost', light: 'a320', nose: 300, tail: 440, items: [['svc', 160, ['WC', 'G'], 'L1'], ['rows', 'Y', 14, [3, 3], 74], ['exit'], ['rows', 'Y', 18, [3, 3], 74], ['svc', 230, ['WC', 'G'], 'L2']] },
+  b738: { n: '737-800', light: 'a320', nose: 300, tail: 440, items: [['svc', 200, ['WC', 'G'], 'L1'], ['rows', 'J', 4, [2, 2], 108], ['rows', 'Y', 12, [3, 3], 78], ['exit'], ['rows', 'Y', 16, [3, 3], 78], ['svc', 270, ['WC', 'G'], 'L2']] },
+  a321: { n: 'A321neo', light: 'a320', nose: 300, tail: 460, items: [['svc', 210, ['WC', 'G'], 'L1'], ['rows', 'J', 6, [2, 2], 108], ['svc', 110, ['G', ''], 'L2'], ['rows', 'Y', 14, [3, 3], 78], ['exit'], ['rows', 'Y', 8, [3, 3], 78], ['svc', 110, ['', ''], 'L3'], ['rows', 'Y', 10, [3, 3], 78], ['svc', 280, ['WC', 'G'], 'L4']] },
+  a339: { n: 'A330-900', light: 'a330', nose: 420, tail: 560, items: [['svc', 240, ['WC', 'G', 'WC'], 'L1'], ['rows', 'J', 6, [2, 2, 2], 145], ['svc', 150, ['G', '', 'G'], 'L2'], ['rows', 'Y', 14, [3, 3, 3], 82], ['svc', 170, ['WC', '', 'WC'], 'L3'], ['rows', 'Y', 14, [3, 3, 3], 82], ['rows', 'Y', 10, [3, 3, 3], 82], ['svc', 330, ['WC', 'G', 'WC'], 'L4']] },
+  a359: { n: 'A350-900', light: 'a330', nose: 440, tail: 600, items: [['svc', 250, ['WC', 'G', 'WC'], 'L1'], ['rows', 'J', 7, [2, 2, 2], 150], ['svc', 160, ['G', '', 'G'], 'L2'], ['rows', 'Y', 11, [3, 3, 3], 82], ['svc', 170, ['WC', '', 'WC'], 'L3'], ['rows', 'Y', 12, [3, 3, 3], 82], ['rows', 'Y', 11, [3, 3, 3], 82], ['svc', 330, ['WC', 'G', 'WC'], 'L4']] },
+  a35h: { n: 'A350-900 HD', sub: 'High density · Frenchbee', light: 'a330', nose: 440, tail: 600, items: [['svc', 250, ['WC', 'G', 'WC'], 'L1'], ['rows', 'P', 6, [2, 2, 2], 112], ['svc', 150, ['G', '', 'G'], 'L2'], ['rows', 'Y', 14, [3, 3, 3], 76], ['svc', 170, ['WC', '', 'WC'], 'L3'], ['rows', 'Y', 14, [3, 3, 3], 76], ['rows', 'Y', 14, [3, 3, 3], 76], ['svc', 330, ['WC', 'G', 'WC'], 'L4']] }
+};
+const LETTERS = { '3-3': ['ABC', 'DEF'], '2-2': ['AC', 'DF'], '3-3-3': ['ABC', 'DEF', 'HJK'], '2-2-2': ['AC', 'DF', 'HK'] };
+const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const PS = { lc: false, ac: 'a359', mode: 'board', strat: 'back', fill: .85, pax: 0, prio: true, zoom: 1, speed: 30, seed: 1, tab: 'plan', playing: false, f: 0, sim: null, plan: null };
+const STRATS = [['back', 'Arrière → avant'], ['front', 'Avant → arrière'], ['window', 'Hublots d\'abord'], ['random', 'Aléatoire']];
+const SPEEDS = [1, 2, 5, 10, 30, 60, 120];
+const acId = () => PS.lc && AC[PS.ac + 'lc'] ? PS.ac + 'lc' : PS.ac;
+function planLoad() { try { const v = JSON.parse(localStorage.getItem(PK)); if (v) for (const k of ['ac', 'lc', 'mode', 'strat', 'fill', 'pax', 'prio', 'zoom', 'speed', 'tab']) if (v[k] !== undefined) PS[k] = v[k]; } catch (e) {} if (!AC[PS.ac] || /lc$/.test(PS.ac)) PS.ac = 'a359'; PS.lc = !!PS.lc; if (!['plan', 'light'].includes(PS.tab)) PS.tab = 'plan'; }
+function planSave() { try { const o = {}; for (const k of ['ac', 'lc', 'mode', 'strat', 'fill', 'pax', 'prio', 'zoom', 'speed', 'tab']) o[k] = PS[k]; localStorage.setItem(PK, JSON.stringify(o)); } catch (e) {} }
+
+/* ---- géométrie du plan (cm) ---- */
+function buildPlan(id) {
+  const A = AC[id], first = A.items.find(i => i[0] === 'rows' && i[1] === 'Y'), nb = first[3].length, bl = first[3];
+  const bw = bl.map(n => n * CELL), W = bw.reduce((a, b) => a + b, 0) + (nb - 1) * AIS;
+  const bs = []; let acc = 0; bw.forEach((w, b) => { bs.push(acc); acc += w + AIS; });
+  const TM = 100, yi0 = TM + 14, yi1 = yi0 + W, Ho = W + 28, cy = TM + Ho / 2;
+  const yOf = yb => yi1 - yb;
+  const lanes = []; for (let k = 0; k < nb - 1; k++) lanes.push(yOf(bs[k] + bw[k] + AIS / 2));
+  const P = { id, A, nb, bw, bs, W, TM, yi0, yi1, Ho, cy, lanes, seats: [], cells: [], doors: [], exits: [], bands: [], rowsN: 0 };
+  let x = A.nose + 40, row = 0, doorX = null;
+  A.items.forEach(it => {
+    if (it[0] === 'svc') {
+      const [, w, cells, door] = it; P.cells.push({ x: x + 8, w: w - 16, cells });
+      if (door) { P.doors.push({ x: x + w / 2, label: door }); if (door === 'L1') doorX = x + w / 2; }
+      x += w;
+    } else if (it[0] === 'exit') { P.exits.push({ x: x + 30 }); x += 60; }
+    else {
+      const [, cls, n, blocks, pitch] = it, lt = LETTERS[blocks.join('-')], x0 = x, nbk = blocks.length;
+      for (let r = 0; r < n; r++) {
+        row++; const rx = x0 + r * pitch + pitch / 2;
+        blocks.forEach((cnt, b) => {
+          for (let p = 0; p < cnt; p++) {
+            const sw = bw[b] / cnt; const yc = yOf(bs[b] + (p + .5) * sw);
+            let lane, depth;
+            if (b === 0) { lane = 0; depth = cnt - 1 - p; } else if (b === nbk - 1) { lane = nbk - 2; depth = p; }
+            else { const dl = p, dr = cnt - 1 - p; lane = dl < dr ? b - 1 : dr < dl ? b : b - 1 + (row % 2); depth = Math.min(dl, dr); }
+            P.seats.push({ i: P.seats.length, row, rowIdx: row - 1, cls, letter: lt[b][p], x: rx, y: yc, sl: Math.min(pitch * .62, cls === 'Y' ? 50 : 84), sw: sw - 5, b, p, lane, depth, near: [] });
+          }
+        });
+      }
+      x += n * pitch; P.bands.push({ cls, x0, x1: x, n: n * blocks.reduce((a, b) => a + b, 0) });
+    }
+  });
+  P.L = x + 60 + A.tail; P.cabEnd = x; P.rowsN = row; P.doorX = doorX;
+  P.seats.forEach(s => { s.near = P.seats.filter(o => o.row === s.row && o.b === s.b && o.lane === s.lane && o.depth < s.depth).map(o => o.i); });
+  P.total = P.seats.length;
+  const m = {}; P.bands.forEach(b => { m[b.cls] = (m[b.cls] || 0) + b.n; }); P.byCls = m;
+  return P;
+}
+function planSVG(P, sc) {
+  const fs = Math.max(30, Math.min(70, 12 / sc)), { A, L, TM, yi0, yi1, Ho, cy } = P, y0 = TM, y1 = TM + Ho, noseL = A.nose, tailL = A.tail;
+  const Ht = y1 + fs * 5.4;
+  let h = `<svg id="planSvg" viewBox="0 0 ${L} ${Ht}" width="${Math.round(L * sc)}" height="${Math.round(Ht * sc)}" role="img" aria-label="Plan de cabine ${esc2(A.n)}">`;
+  h += `<path class="pl-fus" d="M0 ${cy} C0 ${cy - Ho * .3} ${noseL * .45} ${y0} ${noseL} ${y0} L ${L - tailL} ${y0} C ${L - tailL * .4} ${y0} ${L} ${cy - Ho * .2} ${L} ${cy - Ho * .08} L ${L} ${cy + Ho * .08} C ${L} ${cy + Ho * .2} ${L - tailL * .4} ${y1} ${L - tailL} ${y1} L ${noseL} ${y1} C ${noseL * .45} ${y1} 0 ${cy + Ho * .3} 0 ${cy} Z"/>`;
+  h += `<text class="pl-t" x="${noseL * .42}" y="${cy + fs * .35}" font-size="${fs}">Cockpit</text>`;
+  P.cells.forEach(c => c.cells.forEach((lab, b) => { if (!lab) return; const yT = yi1 - P.bs[b] - P.bw[b]; h += `<rect class="pl-cell" x="${c.x}" y="${yT + 3}" width="${c.w}" height="${P.bw[b] - 6}" rx="14"/><text class="pl-t" x="${c.x + c.w / 2}" y="${yT + P.bw[b] / 2 + fs * .35}" font-size="${fs}">${lab === 'G' ? 'Galley' : 'WC'}</text>`; }));
+  P.doors.forEach(d => { h += `<rect class="pl-door" x="${d.x - 50}" y="${y0 - 8}" width="100" height="18" rx="6"/><rect class="pl-door" x="${d.x - 50}" y="${y1 - 10}" width="100" height="18" rx="6"/><text class="pl-t" x="${d.x}" y="${y0 - 18}" font-size="${fs * .85}">${d.label.replace('L', 'R')}</text><text class="pl-t" x="${d.x}" y="${y1 + fs * 1.15}" font-size="${fs * .85}">${d.label}</text>`; });
+  P.exits.forEach(e => { h += `<rect class="pl-exit" x="${e.x - 35}" y="${y0 - 8}" width="70" height="18" rx="6"/><rect class="pl-exit" x="${e.x - 35}" y="${y1 - 10}" width="70" height="18" rx="6"/>`; });
+  P.seats.forEach(s => { h += `<rect id="st${s.i}" class="pl-seat c${s.cls} e" x="${s.x - s.sl / 2}" y="${s.y - s.sw / 2}" width="${s.sl}" height="${s.sw}" rx="${Math.min(s.sw, s.sl) * .22}"/>`; });
+  P.seats.forEach(s => { if (s.b === 0 && s.p === 0 && (s.row === 1 || s.row % 5 === 0)) h += `<text class="pl-row" x="${s.x}" y="${y1 + fs * 2.3}" font-size="${fs * .8}">${s.row}</text>`; });
+  P.bands.forEach(b => { const yy = y1 + fs * 3.6; h += `<line class="pl-band" x1="${b.x0 + 10}" x2="${b.x1 - 10}" y1="${yy}" y2="${yy}"/><text class="pl-t" x="${(b.x0 + b.x1) / 2}" y="${yy + fs * 1.1}" font-size="${fs * .9}">${CLS[b.cls].n} · ${b.n} sièges</text>`; });
+  h += `<g id="paxLayer"></g></svg>`; return h;
+}
+const esc2 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---- simulation ---- */
+function pickPax() {
+  const P = PS.plan, n = Math.max(1, Math.min(P.total, PS.pax)), R = mulberry(PS.seed * 7919 + 13), idx = P.seats.map(s => s.i);
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return idx.slice(0, n);
+}
+function boardOrder(P, chosen, R) {
+  const zs = Math.ceil(P.rowsN / 4);
+  const key = i => {
+    const s = P.seats[i]; let k = R() * 100;
+    if (PS.strat === 'back') k += Math.floor((P.rowsN - 1 - s.rowIdx) / zs) * 1000;
+    else if (PS.strat === 'front') k += Math.floor(s.rowIdx / zs) * 1000;
+    else if (PS.strat === 'window') k += (2 - Math.min(2, s.depth)) * 1000;
+    if (PS.prio) k += CLS[s.cls].r * 100000;
+    return k;
+  };
+  return chosen.map(i => [key(i), i]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
+}
+function simulate(mode) {
+  const P = PS.plan, R = mulberry(PS.seed * 104729 + 7), chosen = pickPax(), n = chosen.length, doorX = P.doorX, GAP = 58; let ENTRY = 3.4;
+  const order = mode === 'board' ? boardOrder(P, chosen, R) : chosen.slice().sort((a, b) => P.seats[a].x - P.seats[b].x);
+  const ag = order.map(si => ({ s: P.seats[si], x: NaN, st: 0, v: 52 + R() * 26, t: 0, grab: 6 + R() * 22, at: -1 }));
+  const occ = new Uint8Array(P.total), X = new Float32Array(MAXS * n).fill(NaN), ST = new Uint8Array(MAXS * n);
+  if (mode === 'deplane') ag.forEach(a => { occ[a.s.i] = 1; });
+  let next = 0, lastEntry = -99, active = [], step = 0, left = n, ok = true;
+  const idxOf = new Map(ag.map((a, i) => [a, i]));
+  for (; step < MAXS; step++) {
+    const t = step * DT, moved = new Set();
+    if (mode === 'board') {
+      if (next < n && t - lastEntry >= ENTRY) { const a = ag[next]; if (!active.some(o => o.s.lane === a.s.lane && o.x < doorX + 70)) { a.x = doorX; a.st = 1; active.push(a); next++; lastEntry = t; ENTRY = 2.8 + R() * 2.6; } }
+      active.sort((p, q) => q.x - p.x); const front = {};
+      for (const a of active) {
+        if (a.st === 1) {
+          const tg = a.s.x, ah = front[a.s.lane]; let mx = tg; if (ah !== undefined) mx = Math.min(mx, ah - GAP);
+          const nx = Math.min(a.x + a.v * DT, mx); if (nx > a.x + .01) { a.x = nx; moved.add(a); }
+          if (a.x >= tg - .5) { a.x = tg; a.st = 2; const inter = a.s.near.filter(j => occ[j]).length; a.timer = (R() < .25 ? 2 : 6 + R() * 14) + inter * (5 + R() * 4); }
+        } else if (a.st === 2) { a.timer -= DT; if (a.timer <= 0) { a.st = 3; a.at = step; occ[a.s.i] = 1; left--; } }
+        if (a.st !== 3) front[a.s.lane] = a.x;
+      }
+      active = active.filter(a => a.st !== 3);
+    } else {
+      const minRow = {}; for (const a of ag) if (a.st === 0) { const l = a.s.lane; if (minRow[l] === undefined || a.s.row < minRow[l]) minRow[l] = a.s.row; }
+      for (const a of ag) {
+        if (a.st !== 0) continue;
+        if (t < a.grab || a.s.row > minRow[a.s.lane] || !a.s.near.every(j => !occ[j])) continue;
+        if (active.some(o => o.s.lane === a.s.lane && Math.abs(o.x - a.s.x) < GAP)) continue;
+        a.st = 1; a.x = a.s.x; occ[a.s.i] = 0; a.at = step; active.push(a);
+      }
+      active.sort((p, q) => p.x - q.x); const front = {};
+      for (const a of active) {
+        const ah = front[a.s.lane]; let mn = doorX; if (ah !== undefined) mn = Math.max(mn, ah + GAP);
+        const nx = Math.max(a.x - a.v * DT, mn); if (nx < a.x - .01) { a.x = nx; moved.add(a); }
+        if (a.x <= doorX + .5) { a.st = 3; left--; } else front[a.s.lane] = a.x;
+      }
+      active = active.filter(a => a.st !== 3);
+    }
+    for (const a of active) { const k = step * n + idxOf.get(a); X[k] = a.x; ST[k] = a.st === 2 || !moved.has(a) ? 2 : 1; }
+    if (left <= 0) { step++; break; }
+  }
+  if (left > 0) ok = false;
+  return { n, steps: step, X, ST, ag, ok, mode, laneY: ag.map(a => P.lanes[a.s.lane]), seatIdx: ag.map(a => a.s.i), at: Int32Array.from(ag.map(a => a.at)) };
+}
+
+/* ---- rendu ---- */
+let planCache = { seat: [], pax: [], px: [] };
+function mountPlan() {
+  const P = PS.plan, box = $('planBox'), avail = Math.max(300, box.clientWidth - 2), sc = avail / P.L * PS.zoom;
+  box.innerHTML = planSVG(P, sc); planCache = { seat: [], pax: [], px: [] };
+  const sm = PS.sim; if (sm) {
+    const lay = $('paxLayer'); let h = ''; for (let i = 0; i < sm.n; i++) h += `<circle id="px${i}" class="px" r="19" cx="-100" cy="${sm.laneY[i]}" visibility="hidden"/>`; lay.innerHTML = h;
+  }
+  renderSim(PS.f, true);
+}
+function renderSim(f, force) {
+  const P = PS.plan, sm = PS.sim; if (!sm) return;
+  PS.f = Math.max(0, Math.min(sm.steps - 1, f)); f = Math.floor(PS.f + 1e-6); const fr = Math.min(1, PS.f - f);
+  const seatState = new Array(P.total).fill('e');
+  for (let i = 0; i < sm.n; i++) {
+    const si = sm.seatIdx[i], at = sm.at[i];
+    if (sm.mode === 'board') seatState[si] = at >= 0 && at <= f ? 's' : 'w'; else seatState[si] = at >= 0 && at <= f ? 'g' : 's';
+  }
+  for (let i = 0; i < P.total; i++) if (force || planCache.seat[i] !== seatState[i]) { planCache.seat[i] = seatState[i]; const e = $('st' + i); if (e) e.setAttribute('class', `pl-seat c${P.seats[i].cls} ${seatState[i]}`); }
+  for (let i = 0; i < sm.n; i++) {
+    const k = f * sm.n + i, c = $('px' + i); let x = sm.X[k]; if (!c) continue;
+    if (fr > 0 && f + 1 < sm.steps && !Number.isNaN(x)) { const x2 = sm.X[k + sm.n]; if (!Number.isNaN(x2)) x += (x2 - x) * fr; }
+    if (Number.isNaN(x)) { if (force || planCache.pax[i] !== 'h') { c.setAttribute('visibility', 'hidden'); planCache.pax[i] = 'h'; } continue; }
+    if (planCache.pax[i] === 'h' || force) c.setAttribute('visibility', 'visible');
+    if (planCache.px[i] !== x) { c.setAttribute('cx', x.toFixed(0)); planCache.px[i] = x; }
+    const cl = sm.ST[k] === 2 ? 'px b' : 'px'; if (planCache.pax[i] !== cl) { c.setAttribute('class', cl); planCache.pax[i] = cl; }
+  }
+  const sec = f * DT, mm = Math.floor(sec / 60), ss = Math.floor(sec % 60); $('clk').textContent = String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  $('scrub').value = f;
+}
+function fmtDur(steps) { const s = Math.round(steps * DT), m = Math.floor(s / 60); return m + ' min ' + String(s % 60).padStart(2, '0') + ' s'; }
+function runSim() {
+  const P = PS.plan; PS.pax = Math.max(1, Math.min(P.total, PS.pax || Math.round(PS.fill * P.total)));
+  PS.sim = simulate(PS.mode); PS.f = 0; PS.playing = false;
+  $('scrub').max = Math.max(1, PS.sim.steps - 1); $('scrub').value = 0;
+  const sm = PS.sim; $('res').textContent = (PS.mode === 'board' ? 'Embarquement' : 'Débarquement') + ' : ' + fmtDur(sm.steps) + ' pour ' + sm.n + ' passagers' + (sm.ok ? '' : ' (arrêté avant la fin)');
+  mountPlan(); syncPlanUI();
+}
+function syncPlanUI() {
+  const P = PS.plan, press = (id, v) => document.querySelectorAll('#' + id + ' button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
+  press('acSeg', PS.ac); press('zoomSeg', PS.zoom); press('modeSeg', PS.mode); press('stratSeg', PS.strat); press('speedSeg', PS.speed);
+  const pct = Math.round(PS.pax / P.total * 100); $('fillSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === pct)));
+  $('paxIn').value = PS.pax; $('paxMax').textContent = '/ ' + P.total + ' sièges (' + pct + ' %)'; $('prioChk').checked = PS.prio;
+  $('stratBox').hidden = PS.mode !== 'board'; $('lcBox').hidden = !AC[PS.ac + 'lc']; press('lcSeg', PS.lc ? '1' : '0');
+  $('scenNote').textContent = PS.mode === 'board' ? 'Une seule porte (L1). Rouge : passager à l\'arrêt, qui range ses bagages ou attend. Se lever pour laisser passer un voisin ajoute du temps.' : 'Tous les passagers sont assis. Les sièges côté couloir sortent avant les hublots, de l\'avant vers l\'arrière.';
+  $('planT').textContent = P.A.n + (P.A.sub ? ' · ' + P.A.sub : '') + ' · ' + P.total + ' sièges (disposition standard)';
+  $('playBtn').textContent = PS.playing ? 'Pause' : (PS.f >= PS.sim.steps - 1 ? 'Rejouer' : 'Lecture');
+  $('legend').innerHTML = Object.keys(P.byCls).map(k => `<span><i style="border-color:${k === 'J' ? '#d9a93b' : k === 'P' ? '#b58cff' : 'var(--accent)'}"></i>${CLS[k].n} : ${P.byCls[k]}</span>`).join('') + `<span><i style="background:var(--accent);border-color:var(--accent)"></i>Portes</span><span><i style="background:#ff9f1a;border-color:#ff9f1a"></i>Sorties sur l'aile</span><span><i style="background:#3ecf8e;border-color:#25a46e"></i>Passager assis</span><span><i style="background:#ffb454;border-color:#ffb454"></i>En déplacement</span><span><i style="background:#ff5d5d;border-color:#ff5d5d"></i>À l'arrêt</span>`;
+}
+let lastTs = 0;
+function tick(ts) {
+  if (PS.playing && PS.sim) {
+    const dt = lastTs ? Math.min(.1, (ts - lastTs) / 1000) : 0; PS.f += dt * PS.speed / DT;
+    if (PS.f >= PS.sim.steps - 1) { PS.f = PS.sim.steps - 1; PS.playing = false; syncPlanUI(); }
+    renderSim(PS.f);
+  }
+  lastTs = ts; requestAnimationFrame(tick);
+}
+function setAircraft(id, keep) {
+  PS.ac = id; PS.plan = buildPlan(acId()); if (!keep) PS.pax = Math.round(PS.fill * PS.plan.total); PS.pax = Math.max(1, Math.min(PS.plan.total, PS.pax));
+  if (S.cabin !== AC[id].light) { S.cabin = AC[id].light; build(); syncUI(); persist(); }
+}
+function showTab(t) {
+  PS.tab = t; $('tabPlan').hidden = t !== 'plan'; $('tabLight').hidden = t !== 'light';
+  document.querySelectorAll('#tabSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
+  if (t === 'plan') mountPlan(); planSave();
+}
+function initPlan() {
+  planLoad();
+  $('acSeg').innerHTML = Object.entries(AC).filter(([k]) => !/lc$/.test(k)).map(([k, a]) => `<button type="button" data-pl="ac" data-v="${k}">${a.n}</button>`).join('');
+  $('fillSeg').innerHTML = [50, 70, 85, 95, 100].map(v => `<button type="button" data-pl="fill" data-v="${v}">${v} %</button>`).join('');
+  $('stratSeg').innerHTML = STRATS.map(([k, n]) => `<button type="button" data-pl="st" data-v="${k}">${n}</button>`).join('');
+  $('speedSeg').innerHTML = SPEEDS.map(v => `<button type="button" data-pl="sp" data-v="${v}">×${v}</button>`).join('');
+  PS.plan = buildPlan(acId()); if (!PS.pax) PS.pax = Math.round(PS.fill * PS.plan.total); PS.pax = Math.min(PS.plan.total, Math.max(1, PS.pax));
+  runSim(); showTab(PS.tab); requestAnimationFrame(tick);
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (PS.tab === 'plan') mountPlan(); }, 150); });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.closest('#tabSeg')) { showTab(b.dataset.t); return; }
+  if (b.id === 'playBtn') { if (!PS.sim) return; if (PS.f >= PS.sim.steps - 1) PS.f = 0; PS.playing = !PS.playing; lastTs = 0; syncPlanUI(); return; }
+  if (b.id === 'rewBtn') { PS.playing = false; renderSim(0); syncPlanUI(); return; }
+  if (b.id === 'redrawBtn') { PS.seed++; runSim(); return; }
+  const k = b.dataset.pl; if (!k) return; const v = b.dataset.v;
+  if (k === 'ac') { setAircraft(v, false); runSim(); }
+  else if (k === 'lc') { PS.lc = v === '1'; PS.plan = buildPlan(acId()); PS.pax = Math.round(PS.fill * PS.plan.total); runSim(); }
+  else if (k === 'z') { PS.zoom = Number(v); mountPlan(); syncPlanUI(); }
+  else if (k === 'm') { PS.mode = v; runSim(); }
+  else if (k === 'st') { PS.strat = v; runSim(); }
+  else if (k === 'sp') { PS.speed = Number(v); syncPlanUI(); }
+  else if (k === 'fill') { PS.fill = Number(v) / 100; PS.pax = Math.round(PS.fill * PS.plan.total); runSim(); }
+  planSave();
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'paxIn') { const v = parseInt(e.target.value, 10); if (v >= 1) { PS.pax = Math.min(PS.plan.total, v); PS.fill = PS.pax / PS.plan.total; runSim(); planSave(); } else syncPlanUI(); }
+  else if (e.target.id === 'prioChk') { PS.prio = e.target.checked; runSim(); planSave(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'scrub') { PS.playing = false; renderSim(Number(e.target.value)); syncPlanUI(); } });
+
+initPlan();
+</script>
+
+</body></html>
