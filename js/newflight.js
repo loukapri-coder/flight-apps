@@ -328,25 +328,30 @@
       $('home').classList.remove('nfn-busy'); srch.hidden = true; btn.disabled = false;
       clearPreview(true); renderDetails(); show('details'); const er = $('nfnErr'); if (er) er.textContent = res.err; return;
     }
-    const kind = S.kind, id = res.id; S = null;
-    clearPreview(false);
-    openMod(MOD[kind]);
+    const kind = S.kind, id = res.id, mod = MOD[kind]; S = null;
+    /* 1. "Flight confirmed" tick while the app loads out of sight */
+    srch.innerHTML = '<div class="nfn-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div class="nfn-st">Flight confirmed</div><div class="nfn-ss">' + (kind === 'cargo' ? 'Opening NextFreight' : 'Here is your ticket') + '</div>';
+    const fr = $('fr'), stage = $('stage'), home = $('home');
+    const loaded = new Promise((r) => { const on = () => { fr.removeEventListener('load', on); r(); }; fr.addEventListener('load', on); stage.classList.toggle('lh', false); fr.srcdoc = MODS[mod]; });
+    await Promise.all([loaded, new Promise((r) => setTimeout(r, 1100))]);
+    /* 2. the app slides up over the map, the ticket arrives */
+    try { fr.contentDocument.documentElement.classList.add('tk-arrive'); } catch (e) {}
+    stage.classList.add('nfn-enter'); stage.hidden = false;
+    try { history.pushState({ m: mod }, '', '#' + mod); } catch (e) {}
+    setTimeout(() => { home.hidden = true; stage.classList.remove('nfn-enter'); clearPreview(false); window.NFH.render(); }, 560);
+    setTimeout(() => { try { fr.contentDocument.documentElement.classList.remove('tk-arrive'); } catch (e) {} }, 2200);
     focusNew(id);
   }
-  /* bring the new flight forward in the app once it is loaded: ticket if it is the next one, else its row in "My flights" */
+  /* bring the new flight forward: ticket if it is the next one, else its row in "My flights" */
   function focusNew(id) {
     const fr = $('fr'); if (!fr || !id) return;
-    const once = () => {
-      fr.removeEventListener('load', once);
-      setTimeout(() => {
-        try {
-          const d = fr.contentDocument, r = d.querySelector('[data-a="edit"][data-id="' + CSS.escape(id) + '"]');
-          const w = fr.contentWindow, nx = w.eval('typeof nextFlight === "function" ? (nextFlight() || {}).id : ""');
-          if (r && nx !== id) { const li = r.closest('li') || r.parentElement; li.scrollIntoView({ block: 'center', behavior: 'smooth' }); li.classList.add('nfn-flash'); }
-        } catch (e) {}
-      }, 350);
-    };
-    fr.addEventListener('load', once);
+    setTimeout(() => {
+      try {
+        const d = fr.contentDocument, r = d.querySelector('[data-a="edit"][data-id="' + CSS.escape(id) + '"]');
+        const nx = fr.contentWindow.eval('typeof nextFlight === "function" ? (nextFlight() || {}).id : ""');
+        if (r && nx !== id) { const li = r.closest('li') || r.parentElement; li.scrollIntoView({ block: 'center', behavior: 'smooth' }); li.classList.add('nfn-flash'); }
+      } catch (e) {}
+    }, 900);
   }
 
   /* ---------- the app's own form, in a hidden frame ---------- */

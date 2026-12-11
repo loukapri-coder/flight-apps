@@ -161,3 +161,10 @@ html:not(.light) .nfn-sheet { background: #161616; }
 @keyframes nfnScan { from { transform: translateX(-100%); } to { transform: translateX(225%); } }
 .uh-where2 { margin-top: 12px; }
 #nfnHelper { position: fixed; width: 1px; height: 1px; left: -10px; top: -10px; border: 0; opacity: 0; pointer-events: none; }
+#stage { background: var(--cv-bg) !important; }
+#stage.nfn-enter { z-index: 60; animation: nfnStage .55s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes nfnStage { from { transform: translateY(80px); opacity: 0; } 35% { opacity: 1; } to { transform: none; opacity: 1; } }
+.nfn-ok { width: 64px; height: 64px; margin: 4px auto 12px; border-radius: 50%; background: var(--cv-green); color: #fff; display: grid; place-items: center; animation: nfnPop .5s cubic-bezier(.3,1.5,.5,1) both; }
+.nfn-ok svg { width: 34px; height: 34px; stroke-dasharray: 30; stroke-dashoffset: 30; animation: nfnTick .4s .25s ease-out forwards; }
+@keyframes nfnPop { 0% { transform: scale(.3); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes nfnTick { to { stroke-dashoffset: 0; } }
