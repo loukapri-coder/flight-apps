@@ -189,6 +189,7 @@
     B.addEventListener('touchmove', (e) => { if (ty !== null && e.touches[0].clientY - ty > 70) { ty = null; snap(false); } }, { passive: true });
     B.addEventListener('wheel', (e) => { if (!sheet.open && e.deltaY > 0) snap(true); }, { passive: true });
     new ResizeObserver(() => measure()).observe($('hhead'));
+    new ResizeObserver(() => { if (map) map.resize(); measure(); }).observe($('home'));
     addEventListener('resize', () => { measure(); fit(false); });
   }
 
