@@ -228,21 +228,22 @@
   }
   function render() {
     const elN = $('nextf'); if (!elN) return;
-    const d = store(), f = nextOf(d); window._nextId = f && f.id;
+    const d = store(), pv = window.NFH && window.NFH.preview, f = pv ? pv.f : nextOf(d); window._nextId = f && !pv && f.id;
     const h = new Date().getHours();
     $('hello').hidden = !!f;
     $('hello').textContent = (h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', Captain';
     if (!f) {
       flight = null; route = null;
-      elN.innerHTML = '<button type="button" class="uh-where" data-open="pax"><i></i><span>Where are we flying?</span><em>+ Flight</em></button><p class="uh-hint">No flight planned yet. Add one in NextPAX or NextFreight.</p>'
+      elN.innerHTML = '<button type="button" class="uh-where" data-new="pax"><i></i><span>Where are we flying?</span><em>+ Flight</em></button><p class="uh-hint">No flight planned yet. Tap above to plan one.</p>'
         + '<div class="uh-chips"><button type="button" class="uh-chip strong" data-open="pax">NextPAX</button><button type="button" class="uh-chip" data-open="freight">NextFreight</button></div>';
     } else {
       const x = fInfo(f), a = airport(f.from), b = airport(f.to);
       flight = { f, x };
       const key = a && b ? f.from + f.to : '';
       if (!a || !b) route = null; else if (!route || route.key !== key) { route = greatCircle(a, b); route.key = key; }
-      elN.innerHTML = tripHTML(f, d);
+      elN.innerHTML = pv ? pv.html() : tripHTML(f, d) + '<button type="button" class="uh-where uh-where2" data-new="pax"><i></i><span>Where to next?</span><em>+ Flight</em></button>';
     }
+    elN.querySelectorAll('[data-new]').forEach((btn) => btn.addEventListener('click', (e) => { e.stopPropagation(); if (window.NF_newFlight) window.NF_newFlight(btn.dataset.new); }));
     elN.querySelectorAll('[data-open]').forEach((btn) => btn.addEventListener('click', (e) => { e.stopPropagation(); openMod(btn.dataset.open); }));
     if (map) { map.resize(); placeMarkers(); lastP = -1; drawRoute(); }
     const fk = (route && route.key) || 'none';
