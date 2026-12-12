@@ -390,3 +390,40 @@
   function close() { closeSheet(); hide(); S = null; }
   window.NF_newFlightOpen = () => !!(ov && !ov.hidden);
 })();
+
+/* NextFlight 4.6 — smooth hand-off between the home screen and the apps.
+   The app is loaded first, then slides up over the map; going back, it slides down over the home screen. */
+(function () {
+  'use strict';
+  if (typeof openMod !== 'function' || typeof closeMod !== 'function') return;
+  const stage = document.getElementById('stage'), fr = document.getElementById('fr'), home = document.getElementById('home');
+  const baseClose = closeMod;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seq = 0;
+  window.openMod = function (k, push) {
+    if (!MODS[k]) return;
+    const my = ++seq;
+    stage.classList.remove('nf-out');
+    stage.classList.toggle('lh', k === 'longhaul');
+    if (push !== false) { try { history.pushState({ m: k }, '', '#' + k); } catch (e) {} }
+    const wasOpen = !stage.hidden;
+    let done = false;
+    const reveal = () => {
+      if (done || my !== seq) return; done = true; fr.removeEventListener('load', reveal);
+      if (wasOpen || reduce) { stage.hidden = false; home.hidden = true; return; }
+      stage.classList.add('nf-in'); stage.hidden = false;
+      setTimeout(() => { if (my === seq) { home.hidden = true; stage.classList.remove('nf-in'); } }, 460);
+    };
+    fr.addEventListener('load', reveal);
+    fr.srcdoc = MODS[k];
+    setTimeout(reveal, 900);
+  };
+  window.closeMod = function (push) {
+    if (stage.hidden || reduce) { baseClose(push); return; }
+    const my = ++seq;
+    home.hidden = false;
+    if (window.NFH) { window.NFH.again = true; try { window.NFH.render(); } catch (e) {} }
+    stage.classList.remove('nf-in'); stage.classList.add('nf-out');
+    setTimeout(() => { if (my !== seq) return; stage.classList.remove('nf-out'); baseClose(push); }, 320);
+  };
+})();

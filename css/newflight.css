@@ -168,3 +168,11 @@ html:not(.light) .nfn-sheet { background: #161616; }
 .nfn-ok svg { width: 34px; height: 34px; stroke-dasharray: 30; stroke-dashoffset: 30; animation: nfnTick .4s .25s ease-out forwards; }
 @keyframes nfnPop { 0% { transform: scale(.3); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @keyframes nfnTick { to { stroke-dashoffset: 0; } }
+/* v4.6 — home ⇄ app transitions */
+#stage.nf-in, #stage.nf-out { z-index: 60; }
+#stage.nf-in { animation: nfStageIn .46s cubic-bezier(.2,.8,.2,1) both; }
+#stage.nf-out { animation: nfStageOut .32s cubic-bezier(.4,0,1,1) both; }
+@keyframes nfStageIn { from { transform: translateY(70px); opacity: 0; } 35% { opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes nfStageOut { to { transform: translateY(80px); opacity: 0; } }
+.uh-s, .uh-card, .uh-chip, .uh-where, .uh-promo, .uh-li, .nf-card, .uh-fab { transition: transform .12s; }
+.uh-s:active, .uh-card:active, .uh-chip:active, .uh-where:active, .uh-promo:active, .uh-li:active, .uh-fab:active { transform: scale(.97); }
